@@ -241,7 +241,7 @@ how:{...B.how,carry:'선생님이나 먼저 겪은 사람 덕을 봄',gather:'�
 const D={...B,it:['조건이 탄탄함','조건이 약하고 사정이 빠듯함','아직 안 정해짐','결정을 되짚거나 일정이 바뀌는 중'],ih:B.ih.map((x,i)=>i===1?'돈과 비용이 변수':i===7?'드러나지 않은 조건이 있음':x)};
 const NAME=['연애와 관계','연락과 답장','일','돈과 물건','집','시험, 공부, 여행','친구와 모임','반려동물','질문에 나온 그 일'];
 /* k: 주제 번호, f: {yes,how,me:[상태,방],it:[상태,방]|null} */
-const hint=(q,k,f)=>{const P=[0,1,6].includes(k),T=P?A:k===5?C:k===3||k===4?D:B;return`이유: ${T.how[f.how]}\n당신: ${ME[f.me[0]]}, 머릿속은 ${(k===3||k===4)&&f.me[1]===1?'돈 걱정':MH[f.me[1]]}\n${P?'상대':'그 일의 사정'}: ${f.it?`${T.it[f.it[0]]}, ${T.ih[f.it[1]]}`:'당신과 같은 상태'}`};
+const hint=(q,k,f)=>{const P=[0,1,6].includes(k)||who(q,k)?.id==='family',T=P?A:k===5?C:k===3||k===4?D:B;return`이유: ${T.how[f.how]}\n당신: ${ME[f.me[0]]}, 머릿속은 ${(k===3||k===4)&&f.me[1]===1?'돈 걱정':MH[f.me[1]]}\n${P?'상대':'그 일의 사정'}: ${f.it?`${T.it[f.it[0]]}, ${T.ih[f.it[1]]}`:'당신과 같은 상태'}`};
 /* 이 사람에게 맞춘 지시와 보기. 답에 맞는 쪽 보기만 보낸다 */
 const guide=(q,k,yes)=>{const p=who(q,k);if(!p)return null;const a=yes?p.y:p.n;return`주제: ${p.id==='uni'?'대학 입시':NAME[k]}\n묻는 사람: ${p.who}\n어울리는 장면: ${p.see}\n꺼내지 말 것: ${p.no}\n\n보기(다른 사람에게 쓴 글. 결만 참고하고 문장은 새로 쓴다)\none ${a.one}\nme ${p.me}\nit ${a.it}\nwhy ${a.why}\ndo 오늘은 ${a.act[0]} (점괘가 짚은 때에 할 일) '${a.say}' ${a.act.slice(1).join(' ')}\ngood ${a.good}\nstop ${a.stop}`};
 return{uni,who,hit,hint,guide,NAME}})();

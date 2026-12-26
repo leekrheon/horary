@@ -895,7 +895,7 @@ how:{...B.how,carry:'선생님이나 먼저 겪은 사람 덕을 봄',gather:'�
 const D={...B,it:['조건이 탄탄함','조건이 약하고 사정이 빠듯함','아직 안 정해짐','결정을 되짚거나 일정이 바뀌는 중'],ih:B.ih.map((x,i)=>i===1?'돈과 비용이 변수':i===7?'드러나지 않은 조건이 있음':x)};
 const NAME=['연애와 관계','연락과 답장','일','돈과 물건','집','시험, 공부, 여행','친구와 모임','반려동물','질문에 나온 그 일'];
 /* k: 주제 번호, f: {yes,how,me:[상태,방],it:[상태,방]|null} */
-const hint=(q,k,f)=>{const P=[0,1,6].includes(k),T=P?A:k===5?C:k===3||k===4?D:B;return`이유: ${T.how[f.how]}\n당신: ${ME[f.me[0]]}, 머릿속은 ${(k===3||k===4)&&f.me[1]===1?'돈 걱정':MH[f.me[1]]}\n${P?'상대':'그 일의 사정'}: ${f.it?`${T.it[f.it[0]]}, ${T.ih[f.it[1]]}`:'당신과 같은 상태'}`};
+const hint=(q,k,f)=>{const P=[0,1,6].includes(k)||who(q,k)?.id==='family',T=P?A:k===5?C:k===3||k===4?D:B;return`이유: ${T.how[f.how]}\n당신: ${ME[f.me[0]]}, 머릿속은 ${(k===3||k===4)&&f.me[1]===1?'돈 걱정':MH[f.me[1]]}\n${P?'상대':'그 일의 사정'}: ${f.it?`${T.it[f.it[0]]}, ${T.ih[f.it[1]]}`:'당신과 같은 상태'}`};
 /* 이 사람에게 맞춘 지시와 보기. 답에 맞는 쪽 보기만 보낸다 */
 const guide=(q,k,yes)=>{const p=who(q,k);if(!p)return null;const a=yes?p.y:p.n;return`주제: ${p.id==='uni'?'대학 입시':NAME[k]}\n묻는 사람: ${p.who}\n어울리는 장면: ${p.see}\n꺼내지 말 것: ${p.no}\n\n보기(다른 사람에게 쓴 글. 결만 참고하고 문장은 새로 쓴다)\none ${a.one}\nme ${p.me}\nit ${a.it}\nwhy ${a.why}\ndo 오늘은 ${a.act[0]} (점괘가 짚은 때에 할 일) '${a.say}' ${a.act.slice(1).join(' ')}\ngood ${a.good}\nstop ${a.stop}`};
 return{uni,who,hit,hint,guide,NAME}})();
@@ -1206,7 +1206,7 @@ function judgeQ(v){v=v.trim();if(!v)return{m:''};
  return{ok:1,m:''}}
 /* 주제 고르기: 합격·일 질문이 사람 이야기로, 시험 합격이 취업으로 새지 않게 순서를 둔다 */
 /* 묻는 사람의 처지에 맞춘 글. 없으면 주제별 글을 쓴다 */
-const ped=()=>PE.who(qe.value,kOf()),pes=()=>{const p=ped();return p&&(A.r.yes?p.y:p.n)},FB=()=>ped()?.id==='uni'?'그 학교':DT.who[kOf()];
+const ped=()=>PE.who(qe.value,kOf()),pes=()=>{const p=ped();return p&&(A.r.yes?p.y:p.n)},FB=()=>({uni:'그 학교',family:'가족',lend:'그쪽',buy:'그 물건',sell:'그 물건',lost:'그 물건',army:'그곳',trip:'그 여행',test:'그 시험',cert:'그 시험',gov:'그 시험'})[ped()?.id]||DT.who[kOf()];
 const LOVE=/사귀|사귈|사귄|연애|결혼|재회|헤어|남친|여친|남자친구|여자친구|전남|전여|썸|고백|짝사랑|소개팅|애인|이혼/;
 function topicOf(v){const h=k=>k.re.test(v),[a,b,c,d,e,f,g,p]=KD;if(h(p))return p;if(LOVE.test(v))return h(b)?b:a;if(h(e))return e;if(h(g)&&PE.hit(v,'family'))return ETC;if(h(g)&&!/붙|합격|시험/.test(v))return g;if(h(f)||/중간고사|기말|학점|성적/.test(v)||PE.hit(v,'uni','grad','high','gov','cert','school','away'))return f;if(h(c))return c;if(h(b))return b;if(PE.hit(v,'buyhome'))return e;if(PE.hit(v,'deal','shop','stage'))return c;if(PE.hit(v,'buy','sell'))return d;return[g,d,a].find(h)||ETC}
 function check(){const v=qe.value,j=A.chk=judgeQ(v),e=$('#chk');e.className=j.ok?'ok':'';if(e._m!==j.m){e._m=e.textContent=j.m;if(j.ok)blip(4,.8,1)}
@@ -1260,7 +1260,7 @@ function span(){const r=A.r,q=qe.value,k=kst(A.ms),a=r.at&&kst(r.at*DAY),mon=/�
  const near=r.until-r.j<7;return(near?'이번 주는 지금 흐름이 이어지고, 다음 주부터 조금씩 달라져요.':`${day(r.until)}까지는 지금 흐름이 이어져요. 그 뒤로 새 길이 보이기 쉬워요.`)+(mon&&!near?' 이번 달보다 그다음을 보는 편이 마음도 편해요.':'')+' 그때 다시 물어봐도 좋아요.'}
 /* 달이 만나는 별: 90도와 180도, 그리고 태양·화성·토성과 한자리에서 만나면 거친 때로 본다 */
 const hard=x=>x.X===90||x.X===180||x.X===0&&['Sun','Mars','Saturn'].includes(x.p),mline=x=>(PRS(kOf())?DT.mo:DT.mo2)[x.p][hard(x)?1:0],tm=()=>{const r=A.r;return r.yes?r.at?day(r.at):'이번 주':r.until-r.j<7?'다음 주':day(r.until)},doing=()=>{const r=A.r,k=kOf(),i=r.yes?0:1,Z=pes(),[p,q,z]=Z?['오늘은 '+Z.act[0],Z.act[1],Z.act[2]]:DT.act[k][i].split('. ').map((s,n,a)=>n<a.length-1?s+'.':s),t=tm();return[p,r.yes?(r.at?`움직이는 건 ${t.replace('쯤','')} 무렵이 가장 좋아요. 그 앞뒤로 며칠은 비워 두세요.`:'미루지 말고 이번 주 안에 먼저 움직이세요. 완벽하게 준비되기를 기다리지 않아도 돼요.'):`힘을 쓰는 건 ${t.replace('쯤','')}${t==='다음 주'?'부터가':' 이후가'} 좋아요. 그때까지는 준비만 해 두세요.`,`이 말 하나 챙겨 두세요. ‘${Z?Z.say:DT.say[k][i]}’`,q||'',z||(PRS(k)||i?DT.act2[i]:'')].filter(Boolean).join(' ')};
-function deep(){const r=A.r,k=kOf(),a=star(r.me),b=star(r.it),n=PRS(k)?0:1,w=FB(),M=k===3||k===4,p=ped(),Z=pes(),sg=Z?[Z.good,Z.stop]:DT.sig[k],mh_=M&&a.h===1?DT.mhm:DT.mh[a.h],ih_=M&&b.h===1?DT.ihm:DT.ih[b.h][n];return[
+function deep(){const r=A.r,k=kOf(),a=star(r.me),b=star(r.it),n=PRS(k)||ped()?.id==='family'?0:1,w=FB(),M=k===3||k===4,p=ped(),Z=pes(),sg=Z?[Z.good,Z.stop]:DT.sig[k],mh_=M&&a.h===1?DT.mhm:DT.mh[a.h],ih_=M&&b.h===1?DT.ihm:DT.ih[b.h][n];return[
  {id:'one',x:Z?Z.one:(n?DT.one2:DT.one)[howOf(r)]},
  {id:'me',t:'지금 당신은',x:(p?p.me:pick(DT.me[stOf(a)]))+' '+mh_+' '+DT.me3[stOf(a)],e:'당신의 별 '+ev(a)},
  {id:'it',t:`지금 ${jo(w,'은','는')}`,x:r.me===r.it?`당신과 비슷한 상태예요. ${n?'당신이 정하는 대로 움직이기 쉬워요.':'당신이 망설이면 상대도 같이 망설여요. 먼저 편하게 대하면 그대로 돌아와요.'}`:(Z?Z.it:pick(DT.it[stOf(b)][n]))+' '+ih_+' '+DT.it3[stOf(b)][n],e:`${w}의 별 `+ev(b)},
