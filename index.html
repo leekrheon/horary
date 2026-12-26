@@ -605,7 +605,7 @@ void main(){float r=length(q),px=1.4/uP.z;float c=0.,al=0.,ring=0.,back=0.,rc=0.
  if(ring>0.){float f=ring*(1.-al*back);c=c*(1.-f)+rc*f;al=max(al,f);}
  c+=gl*(1.-al);float o=max(al,gl*.9);gl_FragColor=vec4(sv(max(c+gn(c)*al,0.))*uA,o*uA);}`],
 /* 계산판 */
-dial:[VQ,HEAD+`uniform vec4 uCm,uSa,uAc;uniform vec3 uHe[7];uniform float uHs[12],uRg[7],uA,uGr,uHi,uHiG,uAG,uAH,uRd,uPx;uniform vec2 uAn,uHc,uTg;
+dial:[VQ,HEAD+`uniform vec4 uCm,uSa,uAc;uniform vec3 uHe[7];uniform float uHs[12],uRg[7],uA,uGr,uHi,uHiG,uAG,uAH,uRd,uRf,uPx;uniform vec2 uAn,uHc,uTg;
 #define PI 3.14159265
 float K;float ln(float d,float w){return 1.-st(w*.5*K-.5*K/uPx,w*.5*K+.6*K/uPx,abs(d));}float pol(float a){return mod(a+PI,2.*PI)-PI;}
 float seg(float a,float r,float th){float d=pol(a-th);return ln(r*sin(d),1.)*step(0.,cos(d));}
@@ -620,10 +620,10 @@ void main(){vec2 s=gl_FragCoord.xy-uCm.xy;float ct=cos(uAn.x),sn=sin(uAn.x),de=u
  if(uAG>.01){float r=length(w),a=atan(-w.y,-w.x),lo=mod(a+uGr,2.*PI),gl=0.;float m=2.*PI/72.,u=lo/m,k=floor(u+.5),lx=(u-k)*m*r,b=mod(k+.5,6.)<1.?1.:0.;
   if(r>R*1.12){gl_FragColor=vec4(sv(f*hz)*uA,f*hz*uA*.9);return;}gl=ln(lx,mix(1.,1.6,b))*st(R*(.965-mix(.018,.042,b))-.5*K,R*(.965-mix(.018,.042,b))+.5*K,r)*st(R*1.0+.5*K,R*1.0-.5*K,r)*mix(.42,.95,b);
   gl=max(gl,ln(r-R,1.2)*.62);
-  for(int i=0;i<7;i++)gl=max(gl,ln(r-uRg[i],1.)*.13);
-  for(int i=0;i<12;i++){float dd=pol(uHs[i]-a);if(abs(dd)<.6)gl=max(gl,.55*uHiG*seg(a,r,uHs[i])*step(R*.14,r)*step(r,R*.92));}
+  for(int i=0;i<7;i++)gl=max(gl,ln(r-uRg[i],1.)*.13*uRf);
+  for(int i=0;i<12;i++){float dd=pol(uHs[i]-a);if(abs(dd)<.6)gl=max(gl,.55*uHiG*seg(a,r,uHs[i])*step(R*.14,r)*step(r,R*.845));}
   gl=max(gl,uHiG*ln(w.y,1.6)*step(r,R*1.10)*step(R*.07,r));
-  if(uHi>0.){float s1=mod(a-uSa.x,2.*PI),s2=mod(a-uSa.z,2.*PI),e=1.2*K/max(r,1.);float w1=st(0.,e,s1)*st(uSa.y,uSa.y-e,s1),w2=st(0.,e,s2)*st(uSa.w,uSa.w-e,s2),v=st(R*.05-.5*K,R*.05+.5*K,r)*st(R*.965+.5*K,R*.965-.5*K,r)*uHi;float n1=min(abs(pol(a-uSa.z)),abs(pol(a-uSa.z-uSa.w)))*r,bd=max(ln(n1,2.2),ln(r-R*.955,2.2));gl=mix(gl,.98,v*w1);gl=mix(gl,mix(.62,1.,bd),v*w2);}
+  if(uHi>0.){float s1=mod(a-uSa.x,2.*PI),s2=mod(a-uSa.z,2.*PI),e=1.2*K/max(r,1.);float w1=st(0.,e,s1)*st(uSa.y,uSa.y-e,s1),w2=st(0.,e,s2)*st(uSa.w,uSa.w-e,s2),v=st(R*.05-.5*K,R*.05+.5*K,r)*st(R*.845+.5*K,R*.845-.5*K,r)*uHi;float n1=min(abs(pol(a-uSa.z)),abs(pol(a-uSa.z-uSa.w)))*r,bd=max(ln(n1,2.2),ln(r-R*.838,2.2));gl=mix(gl,.98,v*w1);gl=mix(gl,mix(.62,1.,bd),v*w2);}
   /* 지금 재는 별 하나: 기준선에서 그 별까지 호가 그어진다 */
   if(uAc.z>.01){float an=uAc.x*uAc.w,on=uAc.z;float in_=st(an+.6*K/max(r,1.),an-.6*K/max(r,1.),lo);
    gl=max(gl,on*.10*in_*step(r,uAc.y));gl=max(gl,on*ln(r-uAc.y,1.)*.42);gl=max(gl,on*ln(r-uAc.y,2.6)*in_);
@@ -700,7 +700,7 @@ let spin=0,rush=0;const wz=()=>A.k==='moment'?1+.08*A.hold*A.hold+2.4*A.wp*A.wp:
  if(wp>.004){gl.uniform1f(p.u('uK'),1);gl.uniform1f(p.u('uH'),spin);gl.uniform1f(p.u('uG'),0);for(let i=1;i<=46;i++){gl.uniform1f(p.u('uS'),s*wz()*(1-i*.0115*wp));gl.uniform1f(p.u('uA'),.56*(1-i/47)*Math.sin(Math.PI*wp)*(A.k==='moment'?1:0));gl.drawArrays(gl.POINTS,0,nS)}}
  gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);
  if(C.gr.v>.01){p=fs('over');gl.bindTexture(gl.TEXTURE_2D,tex);gl.uniform1i(p.u('uX'),0);gl.uniform1f(p.u('uDim'),C.dim.v);gl.drawArrays(gl.TRIANGLE_STRIP,0,4)}
- if(g.a>.01){p=fs('dial');const D=dpr;gl.uniform4fv(p.u('uAc'),g.ac);gl.uniform3fv(p.u('uHe[0]'),g.he);gl.uniform1fv(p.u('uRg[0]'),B.map(n=>RR[n]*g.r));gl.uniform1fv(p.u('uHs[0]'),g.hs);gl.uniform4f(p.u('uCm'),cx+g.ox*D,h-(g.y+g.oy)*D,FO*D,g.D*D);gl.uniform4fv(p.u('uSa'),g.sa);gl.uniform2f(p.u('uAn'),g.th,g.ps);gl.uniform2f(p.u('uHc'),g.hc[0],g.hc[1]);gl.uniform2f(p.u('uTg'),g.tx,g.ty);for(const[k,v]of[['uA',g.a],['uGr',g.gr],['uHi',g.hi],['uHiG',g.hd],['uAG',g.ag],['uAH',g.ah],['uRd',g.r],['uPx',D]])gl.uniform1f(p.u(k),v);gl.drawArrays(gl.TRIANGLE_STRIP,0,4)}
+ if(g.a>.01){p=fs('dial');const D=dpr;gl.uniform4fv(p.u('uAc'),g.ac);gl.uniform3fv(p.u('uHe[0]'),g.he);gl.uniform1fv(p.u('uRg[0]'),B.map(n=>RR[n]*g.r));gl.uniform1fv(p.u('uHs[0]'),g.hs);gl.uniform4f(p.u('uCm'),cx+g.ox*D,h-(g.y+g.oy)*D,FO*D,g.D*D);gl.uniform4fv(p.u('uSa'),g.sa);gl.uniform2f(p.u('uAn'),g.th,g.ps);gl.uniform2f(p.u('uHc'),g.hc[0],g.hc[1]);gl.uniform2f(p.u('uTg'),g.tx,g.ty);for(const[k,v]of[['uA',g.a],['uGr',g.gr],['uHi',g.hi],['uHiG',g.hd],['uAG',g.ag],['uAH',g.ah],['uRd',g.r],['uRf',1-g.hd],['uPx',D]])gl.uniform1f(p.u(k),v);gl.drawArrays(gl.TRIANGLE_STRIP,0,4)}
  for(const o of Q){if(o.a<.01)continue;p=fs('pl');gl.uniform3f(p.u('uP'),o.x*dpr,h-o.y*dpr,o.r*dpr);gl.uniform1f(p.u('uI'),({Sun:0,Moon:1,Mercury:2,Venus:3,Mars:4,Jupiter:5,Saturn:6,Earth:7})[o.n]);gl.uniform1f(p.u('uA'),o.a);gl.uniform1f(p.u('uK'),o.r>30?.085:o.r>18?.045:0);gl.uniform1f(p.u('uDt'),clamp((o.r-9)/16));gl.uniform2f(p.u('uY'),o.yaw,o.pit||.1);gl.uniform3fv(p.u('uL'),o.L||[-.55,.50,.67]);gl.drawArrays(gl.TRIANGLE_STRIP,0,4)}
  if(eA.v>.01){p=fs('ecl');gl.uniform4f(p.u('uD'),cx,h-dy.v*H*dpr,box.r*dr.v*dpr,0);gl.uniform2f(p.u('uMo'),mo.x.v,-mo.y.v);gl.uniform1f(p.u('uA'),clamp(eA.v));gl.uniform1f(p.u('uO'),clamp(op.v));gl.uniform1f(p.u('uY'),A.r&&A.r.yes?1:0);gl.drawArrays(gl.TRIANGLE_STRIP,0,4)}}
 /* ── 계산: 태양계를 지금 시각까지 돌리고, 지구로 옮겨 와 각도를 잰다 ── */
@@ -708,6 +708,24 @@ const FO=900,LEN=46,gA=sp(0,16,8),eA=sp(0,10,6.3),pA=sp(0,14,7.5),rA=sp(0,14,7.5
 /* STP: 지구에서 가까운 행성 순서, ORD: 하늘을 한 방향으로 훑는 순서 */
 let STP=['Earth','Mars','Jupiter'],ORD=B.slice();function route(){const at=n=>{const l=helio(n,A.ms)*RD;return[Math.cos(l)*HR[n],Math.sin(l)*HR[n]]},left=['Mars','Jupiter','Saturn'];STP=['Earth'];while(STP.length<3){const c=at(STP[STP.length-1]),d=n=>{const q=at(n);return Math.hypot(q[0]-c[0],q[1]-c[1])};left.sort((a,b)=>d(a)-d(b));STP.push(left.shift())}
  const L=B.map(n=>[n,HE.mod(A.r.lons[n],360)]).sort((a,b)=>a[1]-b[1]);let k=0,m=-1;L.forEach((x,i)=>{const g=HE.mod(x[1]-L[(i+6)%7][1],360);if(g>m){m=g;k=i}});ORD=[...L.slice(k),...L.slice(0,k)].map(x=>x[0])}
+/* 전통 원형 차트의 구성을 직접 그린다: 바깥 별자리 띠, 하우스 번호, 행성 기호, 각도선 */
+let RF={},GA={};function slots(){const L=B.map(n=>[n,HE.mod(A.r.lons[n],360)]).sort((a,b)=>a[1]-b[1]),lv=[.64,.50];let k=0;L.forEach((x,i)=>{const p=L[i-1];k=p&&x[1]-p[1]<13?1-k:0;RF[x[0]]=lv[k]});
+ /* 기호는 눈금 바로 안쪽에, 서로 겹치면 조금씩 벌린다 */
+ const w=L.map(x=>x[1]);for(let t=0;t<80;t++)for(let i=0;i<7;i++){const j=(i+1)%7,d=HE.mod(w[j]-w[i],360);if(d<9.5){const m=(9.5-d)/2;w[i]-=m;w[j]+=m}}L.forEach((x,i)=>GA[x[0]]=w[i])}
+const GL={s:['M12 21V9C12 4 9 3 7 3 4.5 3 3.5 5 3.5 7 3.5 9 5 10 6 10M12 9C12 4 15 3 17 3 19.5 3 20.5 5 20.5 7 20.5 9 19 10 18 10','M17.5 15A5.5 5.5 0 1 1 6.5 15A5.5 5.5 0 1 1 17.5 15M4 3C5 8 8 9.5 12 9.5 16 9.5 19 8 20 3','M4 3C9 5.5 15 5.5 20 3M4 21C9 18.5 15 18.5 20 21M9 5V19M15 5V19','M9.8 9A2.8 2.8 0 1 1 4.2 9A2.8 2.8 0 1 1 9.8 9M4.2 9C5 4 15 3 20.5 7M19.8 15A2.8 2.8 0 1 1 14.2 15A2.8 2.8 0 1 1 19.8 15M19.8 15C19 20 9 21 3.5 17','M10 14A3 3 0 1 1 4 14A3 3 0 1 1 10 14M9.5 12.4C7 8 8 3 13 3 18 3 18.5 8 16.5 12 14.5 16 14 21 17.5 21 19 21 20 20 20.5 19','M3 5C5 4 6 5.5 6 8V18M6 8C6 4.5 10.5 4.5 10.5 8V18M10.5 8C10.5 4.5 15 4.5 15 8V17C15 20 17 21.5 19.5 21.5M15 10C17 7.5 20.5 9 19.5 12.5 18.5 16 15 18.5 12.5 20.5','M3 20H21M3 15.5H9C6 13 6 5.5 12 5.5 18 5.5 18 13 15 15.5H21','M3 5C5 4 6 5.5 6 8V18M6 8C6 4.5 10.5 4.5 10.5 8V18M10.5 8C10.5 4.5 15 4.5 15 8V17C15 20 17 20.5 20.5 19.5M18 17L20.8 19.4 18.6 22','M4 20L20 4M12 4H20V12M6.5 11.5L12.5 17.5','M3 4C6 4 7 7 7 10V17M7 9C7 5.5 12 4 12.5 8V16C12.5 20 10 21.5 8 21.5M12.5 16C12.5 12.5 19.5 12.5 19.5 16.5 19.5 20.5 13.5 20 12.5 16','M3 10L7 6.5 10 10 14 6.5 17 10 21 6.5M3 17L7 13.5 10 17 14 13.5 17 17 21 13.5','M6 3C10 8 10 16 6 21M18 3C14 8 14 16 18 21M5 12H19'],
+ p:{Sun:'M20 12A8 8 0 1 1 4 12A8 8 0 1 1 20 12M12.8 12A.8 .8 0 1 1 11.2 12A.8 .8 0 1 1 12.8 12',Moon:'M15 3.5A9 9 0 1 0 15 20.5A10.5 10.5 0 0 1 15 3.5',Mercury:'M16.5 10A4.5 4.5 0 1 1 7.5 10A4.5 4.5 0 1 1 16.5 10M12 14.5V22M8.5 18.5H15.5M7.5 2C8 4.5 10 5.5 12 5.5 14 5.5 16 4.5 16.5 2',Venus:'M17 8A5 5 0 1 1 7 8A5 5 0 1 1 17 8M12 13V22M8 17.5H16',Mars:'M15.5 14.5A5.5 5.5 0 1 1 4.5 14.5A5.5 5.5 0 1 1 15.5 14.5M14 10.5L20 4M15 4H20V9',Jupiter:'M5 6C6 3 11 3 11 7 11 11 8 14 5 16H19M15.5 4V21',Saturn:'M9 2V15M5.5 5.5H13M9 11C11 7.5 16 8 16 12 16 15.5 13 16.5 13 19 13 20.8 15 21.2 16.5 20'}},P2=d=>new Path2D(d);let GP=null;
+function wheel(a){const r=A.r,R=g.r,ro=-HE.norm(r.asc)*g.hd,pt=(L,q)=>{const[x,y]=on(L+ro,q*R),s=p3(x,y);return[s[0],s[1]]};if(!GP){GP={s:GL.s.map(P2),p:{}};for(const n in GL.p)GP.p[n]=P2(GL.p[n])}
+ const ln=(L,q0,q1)=>{const p=pt(L,q0),q=pt(L,q1);X.moveTo(...p);X.lineTo(...q)},ring=q=>{for(let i=0;i<=120;i++){const p=pt(i*3,q);i?X.lineTo(...p):X.moveTo(...p)}},gly=(P,x,y,z,w,al)=>{X.save();X.globalAlpha=a*al;X.translate(x-z/2,y-z/2);X.scale(z/24,z/24);X.lineWidth=w*24/z;X.stroke(P);X.restore()};
+ X.save();X.lineCap=X.lineJoin='round';X.strokeStyle='#fff';
+ X.globalAlpha=a*.5;X.lineWidth=1;X.beginPath();ring(.845);X.stroke();X.globalAlpha=a*.35;X.beginPath();ring(.37);X.stroke();
+ X.globalAlpha=a*.6;X.beginPath();for(let i=0;i<12;i++)ln(i*30,.845,1);X.stroke();X.globalAlpha=a*.3;X.lineWidth=.8;X.beginPath();for(let d=0;d<360;d++)if(d%5)ln(d,.982,1);X.stroke();
+ for(let i=0;i<12;i++){const p=pt(i*30+15,.912);gly(GP.s[i],p[0],p[1],R*.092,1.3,.95)}
+ /* 하우스 번호 */
+ X.fillStyle='#fff';X.font=`600 ${Math.max(9,R*.058)}px "Pretendard Variable",sans-serif`;X.textAlign='center';X.textBaseline='middle';r.cusps.forEach((c,i)=>{const w=HE.mod(r.cusps[(i+1)%12]-c,360),p=pt(c+w/2,.415);X.globalAlpha=a*(i===0||i===A.kd.h-1?1:.5);X.fillText(i+1,...p)});
+ /* 지금 서로 각을 맺고 있는 별 사이의 선 */
+ const M={Sun:7.5,Moon:6,Mercury:3.5,Venus:3.5,Mars:3.5,Jupiter:4.5,Saturn:4.5};B.forEach((n,i)=>B.slice(i+1).forEach(m=>{const d=Math.abs(HE.norm(r.lons[n]-r.lons[m]));for(const q of[60,90,120,180])if(Math.abs(d-q)<=M[n]+M[m]){const key=[n,m].includes(r.me)&&[n,m].includes(r.it);X.globalAlpha=a*(key?1:.42);X.lineWidth=key?2:1;X.setLineDash(q===90||q===180?[3,4]:[]);X.beginPath();const p=pt(r.lons[n],.37),w=pt(r.lons[m],.37);X.moveTo(...p);X.lineTo(...w);X.stroke()}}));X.setLineDash([]);
+ /* 행성: 제자리 눈금과 기호 */
+ B.forEach(n=>{const L=r.lons[n];X.globalAlpha=a*.9;X.lineWidth=1.4;X.beginPath();ln(L,.845,.815);X.stroke();const G=GA[n],p=pt(G,.765),z=R*.086,me=n===r.me||n===r.it;const onW=(HE.mod(G-r.cusps[0],360)<HE.mod(r.cusps[1]-r.cusps[0],360))||(HE.mod(G-r.cusps[A.kd.h-1],360)<HE.mod(r.cusps[A.kd.h%12]-r.cusps[A.kd.h-1],360));X.strokeStyle=onW?'#1c1c1c':'#fff';gly(GP.p[n],p[0],p[1],z,me?1.7:1.3,me?1:.8);X.strokeStyle='#fff'});X.restore()}
 let off=null,fdt=.016,land0=0;const seed={x:0,y:0,r:4,a:0,x0:0,y0:0,pin:null,t:0};
 const g={ox:0,oy:0,tx:0,ty:0,a:0,y:0,r:1,D:900,th:0,ps:0,hc:[0,0],ag:0,ah:0,he:new Array(21).fill(0),hs:new Array(12).fill(0),sa:[0,1,0,1],ac:[0,0,0,0],gr:0,hi:0,hd:0};
 const RR={Moon:.21,Mercury:.32,Venus:.43,Sun:.54,Mars:.65,Jupiter:.76,Saturn:.86},ZZ={Sun:10.5,Moon:8.5,Mercury:6,Venus:7.5,Mars:7,Jupiter:10,Saturn:7.5};
@@ -725,7 +743,7 @@ function dial(){g.a=clamp(gA.v);const r=A.r;if(!r||g.a<.01)return;const p=A.cp,R
  const mv=ss(.355,.445,p),hd=g.hd=ss(.755,.90,p),hi=g.hi=ss(.915,.955,p),ro=-HE.norm(r.asc)*hd;g.gr=-ro*RD;g.ag=ss(.39,.455,p);g.ah=1-ss(.355,.43,p);
  /* 시각: 400일 전에서 지금까지, 점점 느려진다. 위치는 매 순간 실제 천체력으로 푼다 */
  const q=1-Math.pow(1-clamp(p/.33),2.6),sim=A.ms-(1-q)*190*DAY;const sl=HE.mod(helio('Earth',sim)+180,360),P={};
- const geo=n=>{const[x,y]=on(r.lons[n]+ro,RR[n]*R);return[x,y]};
+ const gr_=n=>mix(RR[n],RF[n],hd)*R,geo=n=>on(r.lons[n]+ro,gr_(n));
  HB.forEach((n,i)=>{const L=helio(n,sim),h=on(L,HR[n]*R),t=n==='Earth'?[0,0]:geo(n);P[n]=[mix(h[0],t[0],mv),mix(h[1],t[1],mv)];g.he.splice(i*3,3,HE.mod(L*RD,2*Math.PI),HR[n]*R,1)});
  {const t=geo('Sun');P.Sun=[t[0]*mv,t[1]*mv];g.hc=P.Sun;const ml=HE.lon('Moon',sim/DAY),m=on(ml,.10*R),u=geo('Moon');P.Moon=[mix(P.Earth[0]+m[0],u[0],mv),mix(P.Earth[1]+m[1],u[1],mv)]}
  /* 가까이 다가가 한 행성씩 옮겨 다닌다 */
@@ -735,11 +753,11 @@ function dial(){g.a=clamp(gA.v);const r=A.r;if(!r||g.a<.01)return;const p=A.cp,R
   const z=land0>0?1-ss(0,1,1-land0):0;g.ox=(seed.x0-W/2)*z;g.oy=(seed.y0-g.y)*z;
   g.tx=cm.x.v;g.ty=cm.y.v;g.D=Math.max(60,cm.D.v);g.th=clamp(cm.th.v+drg.th.v,0,1.32);g.ps=(-.45+p*.7)*(1-ss(.745,.905,p))+drg.ps.v}
  let done=0,act=null;const pos={},L0=x=>x*RD;g.ac=[0,0,0,0];
- [...B,'Earth'].forEach(n=>{const s=p3(...P[n]);pos[n]=s;const i=ORD.indexOf(n),me=n==='Earth'||n===r.me||n===r.it,al=me?1:1-hi*.72,z=mix(HZ[n]*R/150,n==='Earth'?8*R/160:ZZ[n]*R/160*(me?1+hi*.35:1),mv)*s[2];
+ [...B,'Earth'].forEach(n=>{const s=p3(...P[n]);pos[n]=s;const i=ORD.indexOf(n),me=n==='Earth'||n===r.me||n===r.it,al=me?1:1-hi*.2,z=mix(HZ[n]*R/150,n==='Earth'?8*R/160:ZZ[n]*R/160*(me?1+hi*.35:1),mv)*s[2];
   let Lx=[-.55,.5,.67];if(n!=='Sun'){const dx=P.Sun[0]-P[n][0],dy=P.Sun[1]-P[n][1],c=Math.cos(g.ps),s0=Math.sin(g.ps),l=Math.hypot(dx,dy)||1,x=(dx*c-dy*s0)/l,y=(dx*s0+dy*c)/l;Lx=[mix(x,-.55,mv),mix(y*Math.cos(g.th),.5,mv),mix(-y*Math.sin(g.th)+.32,.67,mv)];const m=Math.hypot(...Lx);Lx=Lx.map(v=>v/m)}
   const ai=n===r.me?0:n===r.it?1:-1;if(ai>=0){ACT[ai].c=[s[0],s[1],z,g.a];if(r.me===r.it)ACT[1].c=ACT[0].c}
   if((ai<0||A.k==='calc'&&pA.v+rA.v+eA.v<.02)&&g.D-s[3]>26&&Math.abs(s[0]-W/2)<W/2+z*2.5)Q.push({n,x:s[0],y:s[1],r:z,a:g.a*al,yaw:T*SP[n],pit:.12+g.th*.4,L:Lx,z:s[3],dk:1});
-  if(i>=0){const st=.474+i*.04,e=ss(st,st+.021,p),live=ss(st-.003,st+.002,p)*(1-ss(st+.030,st+.034,p));if(e>=1)done++;if(live>.01){g.ac=[L0(r.lons[n]),RR[n]*R,live,e];act=[r.lons[n]*e,live,n]}}});
+  if(i>=0){const st=.474+i*.04,e=ss(st,st+.021,p),live=ss(st-.003,st+.002,p)*(1-ss(st+.030,st+.034,p));if(e>=1)done++;if(live>.01){g.ac=[L0(r.lons[n]),gr_(n),live,e];act=[r.lons[n]*e,live,n]}}});
  const ox=(sec.calc.clientWidth-W)/2,put=(el,s,z,a)=>{el.style.transform=`translate(${s[0]+ox}px,${s[1]+z}px) translate(-50%,0)`;el.style.opacity=a};
  if(act){const q=pos[act[2]],o=Q.find(o=>o.dk&&o.n===act[2]);aE.textContent=act[0].toFixed(2)+'°';put(aE,[clamp(q[0],70,W-70),q[1]],-(o?o.r:20)*(act[2]==='Sun'?1.5:1.15)-46,act[1])}else aE.style.opacity=0;
  g.hs=r.cusps.map(c=>(c+ro)*RD);const h=A.kd.h,w=i=>HE.mod(r.cusps[i%12]-r.cusps[i-1],360);g.sa=[HE.mod(g.hs[0],2*Math.PI),w(1)*RD,HE.mod(g.hs[h-1],2*Math.PI),w(h)*RD];
@@ -777,6 +795,7 @@ function over(dt){X.setTransform(dpr,0,0,dpr,0,0);X.clearRect(0,0,W,H);
  if(seed.a>.01){const R=seed.r,q=X.createRadialGradient(seed.x,seed.y,0,seed.x,seed.y,R);for(let i=0;i<=14;i++){const u=i/14;q.addColorStop(u,`rgba(255,255,255,${Math.min(1,Math.exp(-u*u*22)*1.5+Math.exp(-u*4.6)*.62*(1-u))})`)}X.globalAlpha=seed.a;X.fillStyle=q;X.beginPath();X.arc(seed.x,seed.y,R,0,7);X.fill();X.globalAlpha=1}
  /* 답이 열릴 때: 숨을 죽이듯 어두워졌다가, 빛이 얇은 고리로 번진다 */
  if(pulse>0){pulse=Math.max(0,pulse-dt/2.2);const u=1-pulse,R=box.r*dr.v;X.fillStyle='#1c1c1c';X.globalAlpha=.86*(u<.2?ss(0,.16,u):1-ss(.2,.42,u));X.fillRect(0,0,W,H);const v=clamp((u-.2)/.8);if(v>0){const e=1-Math.pow(1-v,2.6);X.strokeStyle='#fff';for(const[m,al]of[[1,1],[.93,.35]]){X.globalAlpha=(1-v)*(1-v)*al;X.lineWidth=2.4*(1-v)+.4;X.beginPath();X.arc(W/2,H*dy.v,R*(1+3.4*e)*m,0,7);X.stroke()}}X.globalAlpha=1}
+ if(A.r&&g.a>.02){const w=ss(.90,.955,A.cp)*clamp(gA.v);if(w>.01)wheel(w)}
  const b=clamp(rA.v);if(b>.01&&A.r){const s=runAt(),G=runBox(),x=W/2,zz=1+.12*ss(NOW,1,A.rp),R1=G.r*.62*zz,R2=G.r*zz,P=(an,rr)=>[x-Math.sin(an*RD)*rr,G.y-Math.cos(an*RD)*rr];
   X.globalAlpha=b;X.lineWidth=1;X.strokeStyle='rgba(255,255,255,.20)';for(const rr of[R1,R2]){X.beginPath();X.arc(x,G.y,rr,0,7);X.stroke()}
   /* 두 별 사이의 각도 */
@@ -827,7 +846,7 @@ $('#tpl').innerHTML=TPL.map(t=>`<button>${t}</button>`).join('');$$('#tpl button
 const SH=$('#shut');const hold=v=>{if(A.shot||A.k!=='moment')return;A.hot=v;SH.classList.toggle('h',v);if(v)navigator.vibrate?.(12)};SH.onpointerdown=e=>{SH.setPointerCapture(e.pointerId);hold(true)};SH.onpointerup=SH.onpointercancel=()=>hold(false);SH.oncontextmenu=e=>e.preventDefault();SH.onclick=e=>{if(!e.detail)hold(true)};
 function shoot(ms=Date.now()){A.shot=true;A.hot=false;SH.classList.remove('h');navigator.vibrate?.([20,40,30]);boom();whoosh(2.0,.55,180,3800,.2);A.wt=0;take(ms);
  say($('#mh'),'당신의 하늘을<br>찾았어요');SH.style.visibility='hidden';$('#sh').textContent=`실제 별 ${nS.toLocaleString()}개`;}
-function take(ms){A.ex=undefined;const r=A.r=HE.judge(ms,...A.ll,A.kd.h),t=A.kd;A.ms=ms;A.open=false;A.cp=0;A.rp=0;land=-1;thAt=0;op.t=op.v=0;mo.x.t=mo.y.t=0;dr.t=1;sec.seal.classList.remove('open');A.cd=0;drg.th.t=drg.ps.t=0;route();A.pair=r.me===r.it?[r.me,r.me==='Moon'?'Sun':'Moon']:[r.me,r.it];
+function take(ms){A.ex=undefined;const r=A.r=HE.judge(ms,...A.ll,A.kd.h),t=A.kd;A.ms=ms;A.open=false;A.cp=0;A.rp=0;land=-1;thAt=0;op.t=op.v=0;mo.x.t=mo.y.t=0;dr.t=1;sec.seal.classList.remove('open');A.cd=0;drg.th.t=drg.ps.t=0;route();slots();A.pair=r.me===r.it?[r.me,r.me==='Moon'?'Sun':'Moon']:[r.me,r.it];
  $('#n0').innerHTML=`당신<b>${PN[r.me]}</b>`;$('#n1').innerHTML=`${t.who}<b>${PN[r.it]}</b>`;$('#wT').innerHTML=r.me===r.it?'둘 다 같은 별이에요':'두 별이 이어지면,<br>답은 ‘된다’예요';
  $('#cq').textContent=qe.value.trim();
  $('#sq').textContent=qe.value.trim();$('#sT').innerHTML='답은 이미<br>저 뒤에 있어요';}
