@@ -30,7 +30,7 @@ async function set(key: string) {
   throw new Bad("no-" + key);
 }
 // 답에 맞는 지시(yes, no)만 골라 붙인다
-const getRule = async (k: number, yes: boolean) => (await Promise.all([set("rule"), set(yes ? "yes" : "no"), set("topic" + k)])).join("\n\n");
+const getRule = async (b: any) => { const k = topic(b), g = PE.guide(b.q.replace(/[\u0000-\u001f"“”]/g, " ").trim(), k, b.yes); return (await Promise.all([set("rule"), set(b.yes ? "yes" : "no"), g ?? set("topic" + k)])).join("\n\n"); };
 const KEYS = ["one", "me", "it", "why", "when", "do", "say", "good", "stop"];
 const SCHEMA = { type: "object", additionalProperties: false, required: KEYS, properties: Object.fromEntries(KEYS.map((k) => [k, { type: "string" }])) };
 
@@ -48,39 +48,39 @@ function message(b: any): string | null {
   if (b.it !== null && (!Array.isArray(b.it) || !num(b.it[0], 4) || !num(b.it[1], 12))) return null;
   return `질문 "${q}"\n오늘 ${b.today}, 답: ${b.yes ? "이번에 된다" : "이번 말고 다음"}\n${PE.hint(q, topic(b), b)}\n점괘가 짚은 때: ${b.when}`;
 }
-// 대학 입시는 시험 가운데서도 따로 쓴다
-const sheet = (b: any): number => topic(b) === 5 && PE.uni(b.q) ? 9 : topic(b);
-
-let found = "", plain = false; // 이 서버가 켜져 있는 동안 기억하는 모델 이름
-async function call(url: string, key: string, model: string, input: string, k: number, yes: boolean, think = !plain) {
+let plain = false;
+const miss = new Map<string, number>(); // 배포가 없던 모델은 5분 동안 건너뛴다
+async function call(url: string, key: string, model: string, input: string, b: any, think = !plain) {
   const r = await fetch(url, {
     method: "POST", signal: AbortSignal.timeout(24000),
     headers: { "content-type": "application/json", ...(/\.azure\.com$/.test(new URL(url).hostname) ? { "api-key": key } : { authorization: `Bearer ${key}` }) },
-    body: JSON.stringify({ model, instructions: await getRule(k, yes), input, store: false, max_output_tokens: 1600, ...(think ? { reasoning: { effort: "low" } } : { temperature: 0.7 }), text: { format: { type: "json_schema", name: "reading", strict: true, schema: SCHEMA } } }),
+    body: JSON.stringify({ model, instructions: await getRule(b), input, store: false, max_output_tokens: 1600, ...(think ? { reasoning: { effort: /^gpt-5\.[1-9]/.test(model) ? "none" : "low" } } : { temperature: 0.7 }), text: { format: { type: "json_schema", name: "reading", strict: true, schema: SCHEMA } } }),
   });
   const j = await r.json().catch(() => ({}));
   return { status: r.status, j, code: String(j?.error?.code ?? ""), param: String(j?.error?.param ?? "") + String(j?.error?.message ?? "") };
 }
-async function ask(input: string, k: number, yes: boolean) {
+async function ask(input: string, b: any) {
   const key = env("HORARY_AI_KEY"), url = env("HORARY_AI_URL") || URL0, fixed = env("HORARY_AI_MODEL");
   if (!key) throw new Bad("no-key");
-  const list = fixed ? [fixed] : found ? [found] : GUESS;
+  // 쓸 모델은 horary_set 표의 model 칸에 순서대로 적는다(앞의 것이 없으면 다음 것). 칸을 고치면 1분 안에 바뀐다
+  const want = await set("model").then((v) => v.split(",").map((x) => x.trim()).filter(Boolean)).catch(() => [] as string[]);
+  const all = fixed ? [fixed] : want.length ? want : GUESS, list = all.filter((m) => (miss.get(m) ?? 0) < Date.now());
+  if (!list.length) list.push(...all);
   let last = "";
   for (const m of list) {
-    if (/^gpt-4/.test(m)) plain = true;
-    let a = await call(url, key, m, input, k, yes);
-    if (a.status === 400 && /reasoning|temperature/i.test(a.param)) { plain = !plain; a = await call(url, key, m, input, k, yes); }
+    plain = /^gpt-4/.test(m);
+    let a = await call(url, key, m, input, b);
+    if (a.status === 400 && /reasoning|temperature/i.test(a.param)) { plain = !plain; a = await call(url, key, m, input, b); }
     if (a.status === 200) {
             const t = (a.j.output ?? []).flatMap((o: any) => o.content ?? []).filter((c: any) => c.type === "output_text").map((c: any) => c.text).join("");
       let v; try { v = JSON.parse(t); } catch { throw new Bad(`${m} cut:${a.j?.incomplete_details?.reason ?? "text"}`); }
       if (!KEYS.every((k) => typeof v[k] === "string" && v[k].trim())) throw new Bad(`${m} empty`);
-      found = m;
       return { v, note: `${a.j.model ?? m} in=${a.j.usage?.input_tokens} out=${a.j.usage?.output_tokens} think=${a.j.usage?.output_tokens_details?.reasoning_tokens ?? 0}` };
     }
-    last = `${m} ${a.status} ${a.code}`; plain = false;
+    last = `${m} ${a.status} ${a.code}`; plain = false; miss.set(m, Date.now() + 3e5);
     if (a.status === 401 || a.status === 403 || a.status === 429 || a.status >= 500) break; // 이름 문제가 아니면 멈춘다
   }
-  found = ""; plain = false;
+  plain = false;
   throw new Bad(last);
 }
 
@@ -99,7 +99,7 @@ Deno.serve(async (req) => {
   if (error) return out(503, { error: "count" });
   if (data !== "ok") return out(429, { error: data });
   try {
-    const { v, note } = await ask(input, sheet(b), b.yes);
+    const { v, note } = await ask(input, b);
     await db.rpc("horary_done", { p_ok: true, p_note: note });
     return out(200, v);
   } catch (e) {
