@@ -5,7 +5,7 @@ import { createClient } from "npm:@supabase/supabase-js@2.45.4";
 
 const env = (k: string) => (Deno.env.get(k) ?? "").trim();
 const URL0 = "https://juheon1155-9298-resource.services.ai.azure.com/api/projects/juheon1155-9298/openai/v1/responses";
-const GUESS = ["gpt-6-luna", "gpt-5.1-mini", "gpt-5-mini", "gpt-5.4-mini", "gpt-5.1", "gpt-5-nano", "gpt-4.1-mini", "gpt-4o-mini"];
+const GUESS = ["gpt-4.1-mini", "gpt-6-luna", "gpt-5.4-nano", "gpt-5-mini", "gpt-5-nano", "gpt-4o-mini"];
 const EACH = 12, ALL = 400; // 한 사람 하루, 전체 하루
 const db = createClient(env("SUPABASE_URL"), env("SUPABASE_SERVICE_ROLE_KEY"), { auth: { persistSession: false } });
 
@@ -73,30 +73,22 @@ function message(b: any): string | null {
 let found = "", plain = false; // 이 서버가 켜져 있는 동안 기억하는 모델 이름
 async function call(url: string, key: string, model: string, input: string, k: number, think = !plain) {
   const r = await fetch(url, {
-    method: "POST", signal: AbortSignal.timeout(22000),
+    method: "POST", signal: AbortSignal.timeout(24000),
     headers: { "content-type": "application/json", ...(/\.azure\.com$/.test(new URL(url).hostname) ? { "api-key": key } : { authorization: `Bearer ${key}` }) },
     body: JSON.stringify({ model, instructions: await getRule(k), input, store: false, max_output_tokens: 1600, ...(think ? { reasoning: { effort: "low" } } : { temperature: 0.7 }), text: { format: { type: "json_schema", name: "reading", strict: true, schema: SCHEMA } } }),
   });
   const j = await r.json().catch(() => ({}));
   return { status: r.status, j, code: String(j?.error?.code ?? ""), param: String(j?.error?.param ?? "") + String(j?.error?.message ?? "") };
 }
-async function names(url: string, key: string): Promise<string[]> { // 이 프로젝트에 올려 둔 모델 이름
-  try {
-    const r = await fetch(url.replace(/\/openai\/v1\/responses.*$/, "/deployments?api-version=v1"), { headers: { "api-key": key }, signal: AbortSignal.timeout(5000) });
-    if (!r.ok) return [];
-    const j = await r.json(), l = (j?.value ?? []).map((x: { name?: string }) => x?.name).filter((x: unknown) => typeof x === "string" && !/embed|image|audio|tts|whisper|realtime|sora/i.test(x as string)) as string[];
-    const rank = (s: string) => /luna/i.test(s) ? 0 : /mini/i.test(s) ? 1 : 2;
-    return l.sort((a, b) => rank(a) - rank(b));
-  } catch { return []; }
-}
 async function ask(input: string, k: number) {
   const key = env("HORARY_AI_KEY"), url = env("HORARY_AI_URL") || URL0, fixed = env("HORARY_AI_MODEL");
   if (!key) throw new Bad("no-key");
-  const list = fixed ? [fixed] : found ? [found] : [...new Set([...await names(url, key), ...GUESS])];
+  const list = fixed ? [fixed] : found ? [found] : GUESS;
   let last = "";
   for (const m of list) {
+    if (/^gpt-4/.test(m)) plain = true;
     let a = await call(url, key, m, input, k);
-    if (a.status === 400 && /reasoning/i.test(a.param)) { plain = true; a = await call(url, key, m, input, k); }
+    if (a.status === 400 && /reasoning|temperature/i.test(a.param)) { plain = !plain; a = await call(url, key, m, input, k); }
     if (a.status === 200) {
       // deno-lint-ignore no-explicit-any
       const t = (a.j.output ?? []).flatMap((o: any) => o.content ?? []).filter((c: any) => c.type === "output_text").map((c: any) => c.text).join("");
@@ -105,7 +97,7 @@ async function ask(input: string, k: number) {
       found = m;
       return { v, note: `${a.j.model ?? m} in=${a.j.usage?.input_tokens} out=${a.j.usage?.output_tokens} think=${a.j.usage?.output_tokens_details?.reasoning_tokens ?? 0}` };
     }
-    last = `${m} ${a.status} ${a.code}`;
+    last = `${m} ${a.status} ${a.code}`; plain = false;
     if (a.status === 401 || a.status === 403 || a.status === 429 || a.status >= 500) break; // 이름 문제가 아니면 멈춘다
   }
   found = ""; plain = false;
