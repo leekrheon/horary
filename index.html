@@ -125,8 +125,8 @@ h1{font-size:clamp(32px,9.2vw,40px)}h2{font-size:clamp(27px,7.7vw,33px)}.sub{fon
 <div id="pl"><button class="row" id="gps"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><circle cx="12" cy="12" r="7.2"/><path d="M12 2v2.8M12 19.2V22M2 12h2.8M19.2 12H22"/></svg><span id="gt">내 위치로 찾기</span></button><canvas id="map" role="img" aria-label="고른 동네의 위치"></canvas></div><div id="fl" class="rows" hidden></div></section>
 <section data-k="moment"><h2 id="mh"></h2><div class="press"><button id="shut" aria-label="꾹 눌러서 별 찾기"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="47"/><circle class="pg" cx="50" cy="50" r="47" pathLength="100"/></svg><i></i></button><p id="sh"></p></div></section>
 <section data-k="calc"><h2 id="cT"></h2><p class="sub" id="cq"></p><div id="labs"></div><div class="foot tight"><div id="hud"><b></b><p></p><p class="wy"></p></div></div></section>
-<section data-k="two"><h2 id="wT"></h2><p class="sub" id="wS"></p><div class="nm" id="n0"></div><div class="nm" id="n1"></div></section>
-<section data-k="run"><h2 id="rT">두 별이 걸어온 길을<br>따라가고 있어요</h2><p class="sub" id="rS"></p><div class="foot tight"><p id="rD"><span></span><b></b></p></div></section>
+<section data-k="two"><h2 id="wT"></h2><div class="nm" id="n0"></div><div class="nm" id="n1"></div></section>
+<section data-k="run"><h2 id="rT">두 별이 걸어온 길을<br>따라가고 있어요</h2><div class="foot tight"><p id="rD"><span></span><b></b></p></div></section>
 <section data-k="seal"><h2 id="sT"></h2><p class="sub" id="sq"></p><button id="moon" aria-label="가려진 답"></button><div id="word" aria-live="polite"></div>
 <div class="foot a1"><p class="fine">재미로 보는 전통 점성술이에요</p></div></section>
 </main>
@@ -853,7 +853,7 @@ function dial(){g.a=clamp(gA.v);const r=A.r;if(!r||g.a<.01)return;const p=A.cp,R
  if(p<.35)H_(day,p<.175?'행성 자리는 파리 경도국 계산식<br>VSOP87로 구해요':'지구와 행성의 자리를 따로 구해,<br>여기서 보이는 방향으로 바꿔요');
  else if(p<.466)H_(A.name,'동네 위치와 지금 시각으로 지평선을 세워요');
  else if(act){const n=act[2],au=Astronomy.GeoVector(n,new Date(A.ms),true).Length(),m=au*8.3168;H_(`${PN[n]}, ${deg(HE.mod(act[0],360))}`,`지구에서 ${km(au*149597870)}, 빛으로 ${m<1?(m*60).toFixed(1)+'초':m<60?Math.round(m)+'분':Math.floor(m/60)+'시간 '+Math.round(m%60)+'분'} 거리예요`,ORD.indexOf(n)<4?'각도는 춘분점을 0°로 놓고 재요':'빛이 지구까지 오는 시간도 빼고 재요')}
- else if(p>=.75)H_(p<.91?A.name:'',p<.91?'1647년에 나온 점성술 책의 방식이에요':r.me===r.it?'칠해진 두 칸의 주인이 같은 별이에요.<br>그래서 당신 쪽은 달이 대신해요':`칠해진 칸은 당신과 ${DT.who[kOf()]}의 자리예요.<br>점선 끝이 그 칸의 주인 별이에요`,p<.91?'그 책처럼 하늘을 열두 칸으로 나눠요. 레기오몬타누스 방식이에요':'주인 별은 다른 칸에 나가 있을 수 있어요');
+ else if(p>=.75)H_(p<.91?A.name:'',p<.91?'1647년에 나온 점성술 책의 방식이에요':r.me===r.it?'칠해진 두 칸의 주인이 같은 별이에요.<br>그래서 당신 쪽은 달이 대신해요':`칠해진 칸은 당신과 ${DT.who[kOf()]}의 자리예요.<br>점선 끝이 그 칸의 주인 별이에요`,p<.91?'그 책처럼 하늘을 열두 칸으로 나눠요. 레기오몬타누스 방식이에요':'');
  say($('#cT'),p<.35?'당신이 물어본 순간으로<br>별들이 모이고 있어요':p<.466?'이제, 당신이 선 곳에서<br>올려다볼게요':p<.75?ASK[act?act[2]:ORD[clamp(Math.floor((p-.466)/.04),0,6)]]:p<.91?`이 질문의 답은 하늘의<br>${NTH[A.kd.h-1]} 번째 방에 있어요`:r.me===r.it?`당신과 ${jo(A.kd.who,'은','는')}<br>같은 별, ${PN[r.me]}`:`당신은 ${PN[r.me]},<br>${jo(A.kd.who,'은','는')} ${PN[r.it]}`);
  if(p>=1&&!A.cd){A.cd=1;ui()}}
 const km=x=>x>=1e8?`${Math.floor(x/1e8)}억 ${Math.round(x%1e8/1e4).toLocaleString()}만 km`:`${Math.round(x/1e4).toLocaleString()}만 km`;let popT;
@@ -876,7 +876,7 @@ function thread(dt){const k=A.k,o=proj([0,0,1])||[W/2,H*.44],cy=H*C.cy.v,pole=[W
 const runBox=()=>{const t=H<700?128:160,b=H-(H<700?86:112),r=Math.min(W*.385,200,(b-t)*.42);return{y:(t+b)/2,r}};
 /* 지난 시간부터 실제 천체력으로 빠르게 감고, 지금을 지나면 천천히 앞날로 들어간다 */
 const NOW=.74,ASP=[0,60,90,120,180];let trl=[[],[]],lastS=null,runV=0,flash=0,past=0;
-function runAt(){const r=A.r,end=r.at||r.until,[a,b]=A.pair,M=a==='Moon'||b==='Moon',G=n=>n==='Jupiter'||n==='Saturn',L=M?56:G(a)&&G(b)?4300:G(a)||G(b)?420:760,u=clamp(A.rp/NOW),v=clamp((A.rp-NOW)/(1-NOW)),j=A.rp<NOW?r.j-L*Math.pow(1-u,2.1):r.j+(end-r.j)*.9*v*v*(3-2*v),la=HE.lon(a,j),lb=HE.lon(b,j);if(A.r!==runAt.r){runAt.r=A.r;const e=r.j+(end-r.j)*.9,x=HE.lon(a,e);runAt.m=x+HE.norm(HE.lon(b,e)-x)/2}return{j,la:HE.norm(la-runAt.m),lb:HE.norm(lb-runAt.m),sep:Math.abs(HE.norm(la-lb))}}
+function runAt(){const r=A.r,end=r.at||r.until,[a,b]=A.pair,M=a==='Moon'||b==='Moon',G=n=>n==='Jupiter'||n==='Saturn',L=M?56:G(a)&&G(b)?4300:G(a)||G(b)?420:760,u=clamp(A.rp/NOW),v=clamp((A.rp-NOW)/(1-NOW)),j=A.rp<NOW?r.j-L*Math.pow(1-u,2.1):r.j+(end-r.j)*.45*v*v*(3-2*v),la=HE.lon(a,j),lb=HE.lon(b,j);if(A.r!==runAt.r){runAt.r=A.r;const e=r.j+(end-r.j)*.45,x=HE.lon(a,e);runAt.m=x+HE.norm(HE.lon(b,e)-x)/2}return{j,la:HE.norm(la-runAt.m),lb:HE.norm(lb-runAt.m),sep:Math.abs(HE.norm(la-lb))}}
 const fx=$('#fx'),X=fx.getContext('2d');let pulse=0;
 function over(dt){X.setTransform(dpr,0,0,dpr,0,0);X.clearRect(0,0,W,H);
  if(seed.a>.01){const R=seed.r,q=X.createRadialGradient(seed.x,seed.y,0,seed.x,seed.y,R);for(let i=0;i<=14;i++){const u=i/14;q.addColorStop(u,`rgba(255,255,255,${Math.min(1,Math.exp(-u*u*22)*1.5+Math.exp(-u*4.6)*.62*(1-u))})`)}X.globalAlpha=seed.a;X.fillStyle=q;X.beginPath();X.arc(seed.x,seed.y,R,0,7);X.fill();X.globalAlpha=1}
@@ -888,12 +888,10 @@ function over(dt){X.setTransform(dpr,0,0,dpr,0,0);X.clearRect(0,0,W,H);
   /* 두 별 사이의 각도 */
   const a1=-Math.PI/2-s.la*RD,d=-HE.norm(s.lb-s.la)*RD,ar=R1*.62;X.beginPath();X.moveTo(x,G.y);X.arc(x,G.y,ar,a1,a1+d,d<0);X.closePath();X.fillStyle=`rgba(255,255,255,${.16+.6*flash})`;X.fill();X.strokeStyle='rgba(255,255,255,.95)';X.lineWidth=1.8;X.beginPath();X.arc(x,G.y,ar,a1,a1+d,d<0);X.stroke();
   X.lineWidth=1.6+flash*1.6;for(const[an,rr]of[[s.la,R1],[s.lb,R2]]){const[ex,ey]=P(an,rr),q=X.createLinearGradient(x,G.y,ex,ey);q.addColorStop(0,'rgba(255,255,255,.25)');q.addColorStop(1,'#fff');X.strokeStyle=q;X.beginPath();X.moveTo(x,G.y);X.lineTo(ex,ey);X.stroke()}
-  /* 이어지는 각도: 안쪽 별에서 60도, 120도 되는 자리 */
-  {const g_=ss(.45,.62,A.rp)*b;if(g_>.01){X.setLineDash([3,6]);X.lineWidth=1.3;for(const q of[-120,-60,60,120]){const p0=P(s.la+q,R1*.62),p1=P(s.la+q,R2*1.02),p2_=P(s.la+q,R2*1.02+15),near=Math.abs(Math.abs(HE.norm(s.lb-s.la-q)))<14;X.globalAlpha=g_*(near?1:.42);X.strokeStyle='#fff';X.beginPath();X.moveTo(...p0);X.lineTo(...p1);X.stroke();X.fillStyle='#fff';X.font='600 12.5px "Pretendard Variable",sans-serif';X.textAlign='center';X.textBaseline='middle';X.fillText(Math.abs(q)+'°',...p2_)}X.setLineDash([]);X.globalAlpha=b}}
   /* 지나온 길 */
   X.lineCap='round';for(const t of trl)for(let i=1;i<t.length;i++){const k=i/t.length;X.strokeStyle=`rgba(255,255,255,${k*k*.8})`;X.lineWidth=1+k*k*5;X.beginPath();X.moveTo(...t[i-1]);X.lineTo(...t[i]);X.stroke()}
-  const k=kst(s.j*DAY),yr=new Date(s.j*DAY+324e5).getUTCFullYear();$('#rD').firstChild.textContent=A.rp<NOW?`${yr}년 ${k.m}월 ${k.d}일`:`${k.m}월 ${k.d}일 ${p2(k.h)}:${p2(k.n)}`;$('#rD').lastChild.textContent=s.sep.toFixed(A.rp<NOW?0:2)+'°';
-  if(A.k==='run'){const[m_,n_]=A.pair.map(n=>PN[n]);say($('#rS'),`${jo(m_,'과','와')} ${n_}. 한자리에 모이거나<br>60°, 120°가 되면 이어진 걸로 봐요`);say($('#rT'),A.rp<NOW?'두 별이 걸어온 길을<br>따라가고 있어요':'여기부터는<br>아직 오지 않은 시간');
+  const k=kst(s.j*DAY),yr=new Date(s.j*DAY+324e5).getUTCFullYear();$('#rD').firstChild.textContent=A.rp<NOW?`${yr}년 ${k.m}월 ${k.d}일`:`${k.m}월 ${k.d}일 ${p2(k.h)}:${p2(k.n)}`;$('#rD').lastChild.textContent=A.rp<NOW?s.sep.toFixed(0)+'°':'?';
+  if(A.k==='run'){say($('#rT'),A.rp<NOW?'두 별이 걸어온 길을<br>따라가고 있어요':'여기부터는<br>아직 오지 않은 시간');
    if(lastS!==null&&A.rp<NOW)for(const q of ASP){const hit=q%180?(lastS-q)*(s.sep-q)<0:Math.abs(s.sep-q)<9&&Math.abs(lastS-q)>=9;if(hit&&T-(runAt.b||0)>.5){runAt.b=T;if(live())bell(mid(74+[0,3,-2,7,-5][ASP.indexOf(q)]),AC.currentTime,.045);break}}lastS=s.sep;
    if(!past&&A.rp>=NOW){past=1;flash=.55;thud(.9);navigator.vibrate?.(15)}}
   flash=Math.max(0,flash-dt*.8)}
@@ -944,8 +942,8 @@ const HL=document.createElement('label');HL.className='hp';HL.setAttribute('aria
 const SH=$('#shut'),SI=SH.querySelector('i');const hold=v=>{if(A.shot||A.k!=='moment')return;A.hot=v;SH.classList.toggle('h',v);buz=0;if(v){navigator.vibrate?.(18);tapI()}else{SI.style.transform='';navigator.vibrate?.(0);if(A.hold>.1)navigator.vibrate?.(8)}};SH.onpointerdown=e=>{SH.setPointerCapture(e.pointerId);hold(true)};SH.onpointerup=SH.onpointercancel=()=>hold(false);SH.oncontextmenu=e=>e.preventDefault();SH.onclick=e=>{if(!e.detail)hold(true)};
 function shoot(ms=Date.now()){A.shot=true;A.hot=false;SH.classList.remove('h');navigator.vibrate?.([35,45,25,40,60]);tapI();boom();whoosh(2.0,.55,180,3800,.2);A.wt=0;take(ms);
  say($('#mh'),'당신의 하늘을<br>찾았어요');SH.style.visibility='hidden';$('#sh').textContent=`실제 별 ${nS.toLocaleString()}개`;}
-function take(ms,cs){A.dp=null;A.ph={};A.sun=null;const r=A.r=HE.judge(ms,...A.ll,A.kd.h,90,cs),t=A.kd;A.ms=ms;A.open=false;A.cp=0;A.rp=0;land=-1;thAt=0;op.t=op.v=0;mo.x.t=mo.y.t=0;dr.t=1;sec.seal.classList.remove('open');A.cd=0;drg.th.t=drg.ps.t=0;route();slots();A.pair=r.run||r.pair?r.run||r.pair:r.me===r.it?[r.me,r.me==='Moon'?'Sun':'Moon']:[r.me,r.it];
- $('#n0').innerHTML=`${A.shared?'물어본 사람':'당신'}<b>${PN[r.me]}</b>`;$('#n1').innerHTML=`${t.who}<b>${PN[r.it]}</b>`;$('#wS').innerHTML=r.me===r.it?'당신 쪽은 달이 대신 움직여요':'꼭 겹치지 않아도 돼요.<br>정해진 각도가 되면 이어진 거예요';$('#wT').innerHTML=r.me===r.it?'둘 다 같은 별이에요':'두 별이 이어지면,<br>답은 ‘된다’예요';
+function take(ms,cs){A.dp=null;A.ph={};A.sun=null;const r=A.r=HE.judge(ms,...A.ll,A.kd.h,90,cs),t=A.kd;A.ms=ms;A.open=false;A.cp=0;A.rp=0;land=-1;thAt=0;op.t=op.v=0;mo.x.t=mo.y.t=0;dr.t=1;sec.seal.classList.remove('open');A.cd=0;drg.th.t=drg.ps.t=0;route();slots();A.pair=r.me===r.it?[r.me,r.me==='Moon'?'Sun':'Moon']:[r.me,r.it];
+ $('#n0').innerHTML=`${A.shared?'물어본 사람':'당신'}<b>${PN[r.me]}</b>`;$('#n1').innerHTML=`${t.who}<b>${PN[r.it]}</b>`;$('#wT').innerHTML=r.me===r.it?'둘 다 같은 별이에요':'두 별이 이어지면,<br>답은 ‘된다’예요';
  $('#cq').textContent=qe.value.trim();
  $('#sq').textContent=qe.value.trim();$('#sT').innerHTML='답은 이미<br>저 뒤에 있어요';}
 /* ── 봉인 ── */
