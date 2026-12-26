@@ -112,11 +112,14 @@ h1{font-size:clamp(32px,9.2vw,40px)}h2{font-size:clamp(27px,7.7vw,33px)}.sub{fon
 @media(max-height:760px){#tpl{height:250px}}@media(max-height:640px){#tpl{height:200px}}
 .hp{position:fixed;left:-99px;top:0;width:1px;height:1px;overflow:hidden;opacity:0;pointer-events:none}
 #shut i{transition:transform .8s var(--el)}#shut.h i{transition:none}#shut svg{transition:transform .7s var(--el)}#shut.h svg{transform:rotate(-90deg) scale(1.10)}
+
+#pv{position:fixed;inset:0;z-index:9;background:#1c1c1c;overflow-y:auto;overscroll-behavior:contain;outline:0;pointer-events:auto}#pv>div,.pvp{max-width:560px;margin:auto;padding:calc(18px + env(safe-area-inset-top,0px)) 22px calc(48px + env(safe-area-inset-bottom,0px));font-size:15.5px;line-height:1.65;color:rgba(255,255,255,.86)}#pvx{position:sticky;top:calc(12px + env(safe-area-inset-top,0px));display:block;margin-left:auto;min-height:44px;padding:0 18px;border-radius:22px;background:#333;color:#fff;font-size:15px}#pv h1,.pvp h1{font-size:30px;line-height:1.2;margin:14px 0 4px}#pv h2,.pvp h2{font-size:20px;margin:32px 0 8px;color:#fff}#pv p,.pvp p{margin:8px 0}#pv .d,.pvp .d{color:rgba(255,255,255,.6);font-size:14px}#pv ul,.pvp ul{list-style:none;margin:0;padding:0}#pv li,.pvp li{padding:12px 0;border-top:1px solid rgba(255,255,255,.12)}#pv li b,.pvp li b{display:block;color:#fff;font-weight:600}#pv a,.pvp a{color:#fff;text-decoration:underline;text-underline-offset:3px}
+.foot .pvb{display:block;margin-top:6px;min-height:44px;font-size:13px;color:rgba(255,255,255,.62);text-align:left}section.on .foot .pvb{pointer-events:auto}#tail{gap:10px;flex-wrap:wrap}
 </style></head><body>
 <canvas id="gl" aria-hidden="true"></canvas><canvas id="fx" aria-hidden="true"></canvas>
 <header><button class="ib" id="back" aria-label="이전" hidden><svg viewBox="0 0 24 24"><path d="M14.5 5.5L8 12l6.5 6.5"/></svg></button><span id="logo">Horary</span><button class="ib" id="snd" aria-pressed="false" aria-label="소리 켜기"><svg viewBox="0 0 24 24"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z"/><g class="on"><path d="M15.5 9.2a4 4 0 0 1 0 5.6"/><path d="M18 6.7a7.5 7.5 0 0 1 0 10.6"/></g><path class="off" d="M16 9.5l5 5m0-5l-5 5"/></svg></button></header>
 <main>
-<section data-k="intro"><div class="foot"><h1>지금 이 하늘은<br>다시 오지 않으니까</h1><p class="sub">마음에 걸린 그 질문, 지금 별에게 물어보세요</p></div></section>
+<section data-k="intro"><div class="foot"><h1>지금 이 하늘은<br>다시 오지 않으니까</h1><p class="sub">마음에 걸린 그 질문, 지금 별에게 물어보세요</p><button class="pvb">개인정보 처리방침</button></div></section>
 <section data-k="ask"><h2>요즘, 자꾸 생각나는 게<br>있나요?</h2><p class="sub">할까 말까, 올까 안 올까.<br>답이 둘 중 하나라면 무엇이든 괜찮아요</p>
 <textarea id="q" class="field" rows="1" maxlength="60" enterkeyhint="done" aria-label="내 질문" aria-describedby="chk"></textarea><p id="chk" role="status" aria-live="polite"></p>
 <div id="tpl" class="rows"></div></section>
@@ -130,7 +133,33 @@ h1{font-size:clamp(32px,9.2vw,40px)}h2{font-size:clamp(27px,7.7vw,33px)}.sub{fon
 <section data-k="seal"><h2 id="sT"></h2><p class="sub" id="sq"></p><button id="moon" aria-label="가려진 답"></button><div id="word" aria-live="polite"></div>
 <div class="foot a1"><p class="fine">재미로 보는 전통 점성술이에요</p></div></section>
 </main>
-<div id="veil"></div><div id="read" tabindex="-1" hidden><div id="rb"><div id="r0"><p id="hq"></p><h1 id="aT"></h1><p id="one"></p><svg id="dn" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9.5l6 6 6-6"/></svg></div><div id="mc"></div><p class="fine">전통 호라리 점성술의 규칙으로 풀었어요. 재미로 봐 주세요</p><div id="acts"><button id="save">리포트 저장하기</button><button id="share">공유하기</button></div><p class="fine" id="sn" hidden>공유하면 질문과 결과가 30일 동안 링크로 보관돼요. 위치는 담기지 않아요</p><button id="join" hidden>나도 물어보기</button><div id="tail"><button id="again">다른 질문 하기</button><button id="src">자료 출처</button></div></div></div><div id="rt"></div><div id="flash"></div><div id="pop" role="status" hidden></div>
+<div id="veil"></div><div id="read" tabindex="-1" hidden><div id="rb"><div id="r0"><p id="hq"></p><h1 id="aT"></h1><p id="one"></p><svg id="dn" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9.5l6 6 6-6"/></svg></div><div id="mc"></div><p class="fine" id="ai">전통 호라리 점성술의 규칙으로 풀었어요. 재미로 봐 주세요</p><div id="acts"><button id="save">리포트 저장하기</button><button id="share">공유하기</button></div><p class="fine" id="sn" hidden>공유하면 질문과 결과가 30일 동안 링크로 보관돼요. 위치는 담기지 않아요</p><button id="join" hidden>나도 물어보기</button><div id="tail"><button id="again">다른 질문 하기</button><button class="pvb">개인정보 처리방침</button><button id="src">자료 출처</button></div></div></div><div id="rt"></div><div id="pv" role="dialog" aria-modal="true" aria-label="개인정보 처리방침" tabindex="-1" hidden><div><button id="pvx">닫기</button><h1>개인정보 처리방침</h1>
+<p class="d">2026년 12월 27일부터 적용돼요</p>
+<p>Horary(이하 ‘서비스’)는 회원가입이 없고 이름, 연락처, 생년월일을 묻지 않아요. 답을 만드는 데 꼭 필요한 것만 잠깐 써요.</p>
+<h2>무엇을, 왜 쓰나요</h2>
+<ul>
+<li><b>적은 질문</b><span>질문과 별 계산 결과를 AI에 보내 해설을 써요. 서비스는 이 질문을 따로 저장하지 않아요.</span></li>
+<li><b>위치</b><span>고른 동네나 휴대폰 위치는 기기 안에서 하늘을 계산할 때만 써요. 서버로 보내지 않고 저장하지도 않아요.</span></li>
+<li><b>하루 이용 횟수</b><span>지나친 사용을 막으려고 인터넷 주소(IP)를 되돌릴 수 없는 값으로 바꿔 횟수만 세요. 다음 날이 되면 지워요. 하루 전체 이용 횟수는 누구인지 알 수 없는 숫자로만 남아요.</span></li>
+<li><b>공유한 결과</b><span>‘공유하기’를 눌렀을 때만 질문, 해설, 물어본 시각, 하늘의 방 각도를 보관해요. 동네 이름과 위치 좌표는 담지 않지만, 시각과 각도로 대략의 지역을 짐작할 수는 있어요. 링크를 아는 사람은 누구나 볼 수 있고 30일이 지나면 지워요.</span></li>
+<li><b>기기에 남는 것</b><span>같은 문장이 되풀이되지 않게 이미 본 문장 번호를 내 브라우저에만 저장해요. 쿠키, 광고, 방문 분석 도구는 쓰지 않아요.</span></li>
+</ul>
+<h2>누가 처리를 돕나요</h2>
+<ul>
+<li><b>Microsoft (Azure OpenAI)</b><span>해설 쓰기. 질문과 계산 결과가 암호화된 통신으로 전달되고, 한국 밖의 서버에서 처리될 수 있어요. AI 학습에는 쓰이지 않아요. 악용이 의심되는 내용은 Microsoft가 확인하려고 한동안 보관할 수 있어요.</span></li>
+<li><b>Supabase</b><span>이용 횟수와 공유한 결과 보관. 서울에 있는 서버를 써요.</span></li>
+<li><b>GitHub</b><span>웹페이지 제공. 접속할 때 IP 같은 접속 기록이 GitHub에 남을 수 있어요.</span></li>
+</ul>
+<p>이 밖에는 누구에게도 팔거나 넘기지 않아요. 법에 따른 요구가 있을 때만 예외예요.</p>
+<h2>보내고 싶지 않다면</h2>
+<p>질문에 이름, 전화번호, 건강 상태 같은 민감한 내용은 적지 말아 주세요. 질문이 AI로 전달되는 게 싫다면 이용하지 않을 수 있어요. 만 14세 미만은 이용할 수 없어요.</p>
+<h2>내 권리</h2>
+<p>공유한 결과를 보거나 지워 달라고 언제든 요청할 수 있어요. 공유 링크를 알려 주면 확인하고 바로 지울게요. 나머지는 누구의 것인지 알 수 없게 다뤄서 따로 찾아 드릴 수 없어요.</p>
+<h2>문의</h2>
+<p>운영자 leekrheon<br><a href="https://github.com/leekrheon/horary/issues" target="_blank" rel="noopener">GitHub 문의 게시판</a>에 남겨 주세요. 누구나 볼 수 있는 곳이니 개인정보와 공유 링크는 적지 말고, 연락 방법을 먼저 물어봐 주세요.</p>
+<p>개인정보 침해 신고나 상담은 개인정보침해신고센터(국번 없이 118)에서도 받을 수 있어요.</p>
+<p class="d">내용이 바뀌면 이 페이지에 먼저 알릴게요.</p>
+</div></div><div id="flash"></div><div id="pop" role="status" hidden></div>
 <footer><button id="pill"><span></span></button></footer>
 
 <script>/* Astronomy Engine 2.1.19, MIT, Don Cross. Star data: d3-celestial, BSD-3-Clause, Copyright (c) 2015 Olaf Frohn. Map: Natural Earth (public domain) via world-atlas, ISC. Administrative boundaries: Statistics Korea SGIS (KOGL Type 1), vuski/admdongkor (CC BY 4.0), simplified. */
@@ -477,7 +506,7 @@ const HE = (() => {
         }
       }
     }
-    /* 릴리 1647년 책의 나머지 길: 다른 행성이 빛을 옮기거나(전달) 더 느린 행성이 빛을 모으는 경우(수집). 별이 상대 방에 머물기만 하는 것(거처)은 릴리도 그것만으로는 약하다고 해서 세지 않는다 */
+    /* 릴리 1647년 책의 나머지 길: 다른 행성이 빛을 옮기거나(전달) 더 느린 행성이 빛을 모으는 경우(수집). */
     if (!r.yes && me !== it) {
       const lim = p => leaves(p, j, max), sp = p => Math.abs(speed(p, j)), gap = (a, b, X) => Math.abs(Math.abs(norm(lon(a, j) - lon(b, j))) - X);
       const recv = (h, g) => RUL[sign(g, j)] === h || EXA[sign(g, j)] === h;
@@ -499,6 +528,8 @@ const HE = (() => {
       }
       if (best) Object.assign(r, { how: best.how, at: best.t, aspect: best.X, via: best.via, pair: best.p, run: best.run || best.p, yes: true, effort: best.X === 90 });
     }
+    /* 거처: 물어본 쪽의 별이 묻는 사람의 첫째 방에 들어와 있을 때(릴리 1647). 반대 방향이나 같은 별이라는 이유만으로는 세지 않는다 */
+    if (!r.yes && !r.pair && me !== it && house !== 1 && room(lon(it, j), cusps) === 0) Object.assign(r, { how: 'home', at: null, aspect: null, pair: null, yes: true, effort: false });
     const d = asc % 30; r.unclear = d < 3 || d >= 27;
     r.count = count; return r;
   }
@@ -932,10 +963,10 @@ function check(){const v=qe.value,j=A.chk=judgeQ(v),e=$('#chk');e.className=j.ok
  A.kd=j.ok?topicOf(v):null;$('#tpl').hidden=!!v.trim();qe.style.height='auto';qe.style.height=Math.max(H<700?46:50,qe.scrollHeight)+'px';ui()}
 qe.placeholder='직접 입력할게요';qe.oninput=e=>{if(/\n/.test(qe.value))qe.value=qe.value.replace(/\n+/g,' ');check()};qe.onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();qe.blur()}};
 /* 질문 후보가 한 칸씩 딱딱 올라간다. 만지는 동안은 멈춘다 */
-{const box=$('#tpl'),tr=document.createElement('div');box.append(tr);TPL.forEach((t,i)=>{const b=document.createElement('button');b.textContent=t;b.onclick=()=>{qe.value=t;check();blip(i,.6);navigator.vibrate?.(10)};tr.append(b)});let hot=0,busy=0,y0=0,mv=0;
- const step=d=>{if(busy)return;const h=tr.firstChild.offsetHeight;if(!h)return;busy=1;if(d<0){tr.prepend(tr.lastChild);tr.style.transition='none';tr.style.transform=`translateY(${-h}px)`;tr.offsetHeight}tr.style.transition=RM?'none':'transform .62s var(--el)';tr.style.transform=d<0?'translateY(0)':`translateY(${-h}px)`;tick(1500,.5);setTimeout(()=>{if(d>0)tr.append(tr.firstChild);tr.style.transition='none';tr.style.transform='';busy=0},RM?20:640)};
- box.onpointerdown=e=>{hot=performance.now()+4000;y0=e.clientY;mv=0};box.onpointermove=e=>{if(!e.buttons&&e.pointerType==='mouse')return;const d=y0-e.clientY;if(Math.abs(d)>26&&!busy){mv=1;y0=e.clientY;hot=performance.now()+4000;step(d>0?1:-1)}};box.addEventListener('click',e=>{if(mv){e.stopPropagation();e.preventDefault();mv=0}},true);box.addEventListener('focusin',()=>hot=performance.now()+6000);
- setInterval(()=>{if(A.k==='ask'&&!box.hidden&&!document.hidden&&performance.now()>hot)step(1)},1500);window.__roll=step}
+{const box=$('#tpl'),tr=document.createElement('div');box.append(tr);TPL.forEach((t,i)=>{const b=document.createElement('button');b.textContent=t;b.onclick=()=>{if(qe.value)return;qe.value=t;check();blip(i,.6);navigator.vibrate?.(10)};tr.append(b)});let hot=0,busy=0,y0=0,mv=0;
+ const step=(d,q=.36)=>{if(busy)return;const h=tr.firstChild.offsetHeight;if(!h)return;busy=1;if(d<0){tr.prepend(tr.lastChild);tr.style.transition='none';tr.style.transform=`translateY(${-h}px)`;tr.offsetHeight}tr.style.transition=RM?'none':`transform ${q}s cubic-bezier(.2,1.35,.4,1)`;tr.style.transform=d<0?'translateY(0)':`translateY(${-h}px)`;tick(1500,.5);setTimeout(()=>{if(d>0)tr.append(tr.firstChild);tr.style.transition='none';tr.style.transform='';busy=0},RM?20:q*1000+20)};
+ let dn=null;box.onpointerdown=e=>{hot=performance.now()+4000;y0=e.clientY;mv=0;dn=e.target.closest('button')};box.onpointerup=()=>{if(dn&&!mv&&!qe.value)dn.onclick();dn=null};box.onpointermove=e=>{if(!e.buttons&&e.pointerType==='mouse')return;const d=y0-e.clientY;if(Math.abs(d)>26&&!busy){mv=1;y0=e.clientY;hot=performance.now()+4000;step(d>0?1:-1)}};box.addEventListener('click',e=>{if(mv){e.stopPropagation();e.preventDefault();mv=0}},true);box.addEventListener('focusin',()=>hot=performance.now()+6000);
+ setInterval(()=>{if(A.k==='ask'&&!box.hidden&&!document.hidden&&performance.now()>hot)step(1)},RM?1500:500);window.__roll=step}
 /* ── 셔터 ── */
 /* 아이폰은 웹에서 진동을 막아 둬서, 스위치를 켤 때 나는 톡 하는 느낌을 빌려 쓴다(안 되는 기기에서는 아무 일도 없다) */
 const HL=document.createElement('label');HL.className='hp';HL.setAttribute('aria-hidden','true');HL.innerHTML='<input type="checkbox" switch tabindex="-1">';document.body.append(HL);const tapI=()=>{if(!navigator.vibrate)try{HL.click()}catch{}};let buz=0;
@@ -971,7 +1002,7 @@ function why(){const r=A.r,h=howOf(r),m=PN[r.me],i=PN[r.it],t=r.tests?.[0]||{},p
  if(h==='carry')return`${jo(PN[r.via],'이','가')} ${jo(m,'과','와')} ${i} 사이를 오가며 이어 줌`;if(h==='gather')return`${jo(m,'과','와')} ${jo(i,'이','가')} 함께 ${PN[r.via]}에게 다가감`;
  if(r.how==='moon')return`달이 둘 사이를 이어 줌. ${pr}`;if(pr)return pr;if(h==='block')return`${jo(m,'과','와')} ${jo(i,'이','가')} 만나기 전에 ${jo(PN[t.by],'이','가')} 먼저 끼어듦`;if(h==='turn')return`만나기 전에 ${jo(PN[t.by],'이','가')} 방향을 바꿈`;if(h==='far')return`${jo(m,'과','와')} ${i}의 만남이 아직 멀리 있음`;return`${jo(m,'과','와')} ${jo(i,'이','가')} 곧 만나는 각도가 없음`}
 const lead=()=>{const r=A.r,m=PN[r.me],i=PN[r.it],h=howOf(r),d=r.at?at_(day(r.at)):'',g=r.aspect===0?'한자리에서 만나요':`${r.aspect}°로 이어져요`,[p,q]=(r.run||r.pair||[]).map(n=>PN[n]);
- if(r.yes)return r.how==='moon'?`달이 ${r.pair[1]===r.me?i:m}에게서 막 떠나 ${jo(q,'으로','로')} 가면서 둘을 이어 줘요. ${d} ${g}.`:h==='carry'?`${jo(m,'과','와')} ${i} 사이를 ${jo(PN[r.via],'이','가')} 오가며 이어 줘요. ${d} ${jo(p,'과','와')} ${jo(q,'이','가')} ${g}.`:h==='gather'?`${jo(m,'과','와')} ${jo(i,'이','가')} 둘 다 ${PN[r.via]}에게 모여요. ${d} 그 일이 끝나요.`:`${d} ${jo(p,'과','와')} ${jo(q,'이','가')} ${g}.${r.aspect?' 별은 겹치지 않아도 이 각도면 이어진 걸로 봐요.':''}`;
+ if(r.how==='home')return`${jo(i,'이','가')} 이미 당신의 방에 들어와 있어요. 별이 먼저 찾아온 모양이라 날짜 없이도 된다로 봐요.`;if(r.yes)return r.how==='moon'?`달이 ${r.pair[1]===r.me?i:m}에게서 막 떠나 ${jo(q,'으로','로')} 가면서 둘을 이어 줘요. ${d} ${g}.`:h==='carry'?`${jo(m,'과','와')} ${i} 사이를 ${jo(PN[r.via],'이','가')} 오가며 이어 줘요. ${d} ${jo(p,'과','와')} ${jo(q,'이','가')} ${g}.`:h==='gather'?`${jo(m,'과','와')} ${jo(i,'이','가')} 둘 다 ${PN[r.via]}에게 모여요. ${d} 그 일이 끝나요.`:`${d} ${jo(p,'과','와')} ${jo(q,'이','가')} ${g}.${r.aspect?' 별은 겹치지 않아도 이 각도면 이어진 걸로 봐요.':''}`;
  if(r.pair)return`${jo(p,'과','와')} ${jo(q,'이','가')} 만나기는 하는데 ${r.aspect}°라서 부딪히는 각도예요.`;const t=r.tests?.[0];if(t?.k==='block')return`${jo(m,'과','와')} ${jo(i,'이','가')} 이어지기 전에 ${jo(PN[t.by],'이','가')} 먼저 끼어들어요.`;if(t?.k==='turn')return`이어지기 직전에 ${jo(PN[t.by],'이','가')} 방향을 바꿔요.`;return r.me===r.it?`두 칸의 주인이 모두 ${m}이라 달을 대신 봤는데, 이어지는 각도까지 가지 않아요.`:`${jo(m,'과','와')} ${jo(i,'이','가')} 이어지는 각도까지 가지 않아요.`};
 function span(){const r=A.r,q=qe.value,k=kst(A.ms),a=r.at&&kst(r.at*DAY),mon=/이번\s*달|이달/.test(q);
  if(r.yes&&r.at)return`${at_(day(r.at))} 가장 가까워져요.`+(mon?a.m===k.m?' 물어본 대로 이번 달 안이에요.':' 이번 달은 조금 넘길 수 있어요.':'')+' 그 앞뒤로 며칠은 여유를 두고 보세요.';
@@ -1025,10 +1056,10 @@ const FIG={
  why:{h:290,d(x,w,h,t){const r=A.r,cx=w/2,cy=h/2,R=Math.min(w/2-14,132),e=eo(t),an=l=>(180-HE.norm(l-r.asc))*RD,pt=(l,q)=>[cx+Math.cos(an(l))*R*q,cy+Math.sin(an(l))*R*q],hh=A.kd.h;
   for(const[i,al]of[[0,.30],[hh-1,.16]]){const a=an(r.cusps[i]),b=an(r.cusps[i]+HE.mod(r.cusps[(i+1)%12]-r.cusps[i],360));x.fillStyle=`rgba(255,255,255,${al*e})`;x.beginPath();x.moveTo(cx,cy);x.arc(cx,cy,R,a,b,true);x.fill()}
   x.strokeStyle='#fff';x.globalAlpha=.8;x.lineWidth=1.4;x.beginPath();x.arc(cx,cy,R,0,7);x.stroke();r.cusps.forEach((c,i)=>{x.globalAlpha=i%3?.2:.45;x.lineWidth=1;const p=pt(c,1);x.beginPath();x.moveTo(cx,cy);x.lineTo(...p);x.stroke()});for(let d=0;d<360;d+=30){const a=pt(d,1),b=pt(d,.95);x.globalAlpha=.8;x.beginPath();x.moveTo(...a);x.lineTo(...b);x.stroke()}x.globalAlpha=1;
-  const tk=r.tests?.[0]?.k,[a,b]=r.yes?(r.run||r.pair):r.pair||[r.me,r.it],th=!r.yes&&!r.pair&&tk==='block'?r.tests[0].by:null,set=[...new Set([r.me,r.it,a,b,th].filter(Boolean))],jj=r.at?r.j+(r.at-r.j)*ss(.12,.92,t):r.j,Lo=n=>r.at&&(n===a||n===b)?HE.lon(n,jj):r.lons[n],sep=HE.norm(Lo(b)-Lo(a)),q=n=>n===b&&Math.abs(sep)<16?.46:.74,P=n=>pt(Lo(n),q(n)),p0=P(a),p1=P(b),done=r.at&&t>.9;
-  x.strokeStyle='#fff';x.globalAlpha=.9;x.lineWidth=1.6;for(const p of[p0,p1]){x.beginPath();x.moveTo(cx,cy);x.lineTo(...p);x.stroke()}const A0=an(Lo(a)),dA=-sep*RD;x.fillStyle=`rgba(255,255,255,${done&&r.yes?.34:.16})`;x.beginPath();x.moveTo(cx,cy);x.arc(cx,cy,R*.34,A0,A0+dA,dA<0);x.fill();x.lineWidth=2;x.beginPath();x.arc(cx,cy,R*.34,A0,A0+dA,dA<0);x.stroke();
+  const tk=r.tests?.[0]?.k,[a,b]=r.yes&&r.run||r.pair||[r.me,r.it],th=!r.yes&&!r.pair&&tk==='block'?r.tests[0].by:null,set=[...new Set([r.me,r.it,a,b,th].filter(Boolean))],jj=r.at?r.j+(r.at-r.j)*ss(.12,.92,t):r.j,Lo=n=>r.at&&(n===a||n===b)?HE.lon(n,jj):r.lons[n],sep=HE.norm(Lo(b)-Lo(a)),q=n=>n===b&&Math.abs(sep)<16?.46:.74,P=n=>pt(Lo(n),q(n)),p0=P(a),p1=P(b),done=r.at&&t>.9;
+  x.strokeStyle='#fff';x.globalAlpha=.9;x.lineWidth=1.6;for(const p of[p0,p1]){x.beginPath();x.moveTo(cx,cy);x.lineTo(...p);x.stroke()}const A0=an(Lo(a)),dA=-sep*RD;x.fillStyle=`rgba(255,255,255,${done&&r.yes?.34:.16})`;x.beginPath();x.moveTo(cx,cy);x.arc(cx,cy,R*(r.how==='home'?0:.34),A0,A0+dA,dA<0);x.fill();x.lineWidth=2;x.beginPath();x.arc(cx,cy,R*(r.how==='home'?0:.34),A0,A0+dA,dA<0);x.stroke();
   if(r.at){x.globalAlpha=r.yes?1:.6;x.lineWidth=2;x.setLineDash(r.yes&&done?[]:[4,6]);x.beginPath();x.moveTo(...p0);x.lineTo(...p1);x.stroke();x.setLineDash([])}if(th){const p=P(th);x.globalAlpha=.6;x.setLineDash([4,6]);for(const o of[p0,p1]){x.beginPath();x.moveTo(...o);x.lineTo(...p);x.stroke()}x.setLineDash([])}x.globalAlpha=1;
-  set.forEach(n=>{const p=P(n);orb(x,n,p[0],p[1],n===a||n===b?19:n===r.me||n===r.it?15:12)});txt(x,Math.round(Math.abs(sep))+'°',w-4,h-14,24,.95,'right');if(r.at)txt(x,md(jj),4,h-14,14,.7,'left')}},
+  set.forEach(n=>{const p=P(n);orb(x,n,p[0],p[1],n===a||n===b?19:n===r.me||n===r.it?15:12)});if(r.how!=='home')txt(x,Math.round(Math.abs(sep))+'°',w-4,h-14,24,.95,'right');if(r.at)txt(x,md(jj),4,h-14,14,.7,'left')}},
  flow:{h:176,d(x,w,h,t){const r=A.r,m=r.moon,N=Math.max(2.4,(m.length?m[m.length-1].t-r.j:0)+.6),X_=j=>14+(j-r.j)/N*(w-28),y0=h*.47,f=j=>{let v=0;for(const c of m)v+=(hard(c)?-1:1)*Math.exp(-Math.pow((j-c.t)/(N*.055),2));return Math.tanh(v*1.6)/.93},e=eo(t);
   x.strokeStyle='#fff';x.globalAlpha=.25;x.lineWidth=1;x.setLineDash([2,5]);x.beginPath();x.moveTo(14,y0);x.lineTo(w-14,y0);x.stroke();x.setLineDash([]);const n=140,G=x.createLinearGradient(0,y0-44,0,y0+44);G.addColorStop(0,'rgba(255,255,255,.34)');G.addColorStop(.5,'rgba(255,255,255,0)');G.addColorStop(1,'rgba(255,255,255,.16)');
   const path=()=>{for(let i=0;i<=n*e;i++){const j=r.j+N*i/n;x.lineTo(X_(j),y0-f(j)*42)}};x.globalAlpha=1;x.fillStyle=G;x.beginPath();x.moveTo(14,y0);path();x.lineTo(X_(r.j+N*Math.floor(n*e)/n),y0);x.fill();x.lineWidth=2.2;x.lineJoin='round';x.beginPath();path();x.stroke();
@@ -1048,9 +1079,9 @@ function build(d){IO.disconnect();const w=DT.who[kOf()],r=A.r;$('#mc').replaceCh
  else if(FIG[x.id]&&(FIG[x.id].ok?.()??true)&&!(x.id==='flow'&&!r.moon.length)){const c=el('canvas');c._f=x.id;c.style.height=FIG[x.id].h+'px';c.setAttribute('aria-hidden','true');s.append(c);IO.observe(c)}
  if(x.q){s.append(el('p','qt tx'));const c=el('button','cp','복사하기');c.onclick=async()=>{tap();try{await navigator.clipboard.writeText(s.querySelector('.tx').textContent);c.textContent='복사했어요'}catch{c.textContent='길게 눌러 복사하세요'}};s.append(c)}
  else if(x.x)s.append(el('p','tx'));if(x.li?.length)s.append(el('ul'));return s}));$$('#mc section').forEach(s=>I2.observe(s))}
-function fill(d,wait){const o=$('#one');o.textContent=wait?'당신의 이야기로 풀고 있어요':d.find(x=>x.id==='one').x;o.className=wait?'wt':'';d.forEach(x=>{const s=$(`#mc [data-id=${x.id}]`);if(!s)return;const p=s.querySelector('.tx'),u=s.querySelector('ul');if(p){p.textContent=wait?(x.l?x.l+' 나머지를 적고 있어요':'적고 있어요'):(x.l?x.l+' ':'')+(x.q||x.x);p.classList.toggle('wt',wait)}if(u)u.replaceChildren(...(wait&&x.id==='sig'?[]:x.li).map(([a,b])=>{const l=el('li');l.append(el('b','',a),el('span','',b));return l}))})}
+function fill(d,wait){if(!wait)$('#ai').textContent=A.shared||A.dp?.d&&A.dp.d!==A.dp.d0?'된다, 다음에는 전통 호라리 규칙으로 계산했고 해설은 AI가 썼어요. 재미로 봐 주세요':'전통 호라리 점성술의 규칙으로 풀었어요. 재미로 봐 주세요';const o=$('#one');o.textContent=wait?'당신의 이야기로 풀고 있어요':d.find(x=>x.id==='one').x;o.className=wait?'wt':'';d.forEach(x=>{const s=$(`#mc [data-id=${x.id}]`);if(!s)return;const p=s.querySelector('.tx'),u=s.querySelector('ul');if(p){p.textContent=wait?(x.l?x.l+' 나머지를 적고 있어요':'적고 있어요'):(x.l?x.l+' ':'')+(x.q||x.x);p.classList.toggle('wt',wait)}if(u)u.replaceChildren(...(wait&&x.id==='sig'?[]:x.li).map(([a,b])=>{const l=el('li');l.append(el('b','',a),el('span','',b));return l}))})}
 /* 두 별을 보는 동안 미리 써 둔다. 질문 하나에 AI는 한 번만 부른다 */
-function prep(){const r=A.r;if(A.dp?.r===r)return;const d=deep(),o=A.dp={r,d,ok:false},fin=v=>{if(o.ok)return;o.ok=true;o.d=v;if(A.dp===o&&A.open)fill(v,false)};askDeep(d).then(fin,()=>fin(d));setTimeout(()=>fin(d),26000)}
+function prep(){const r=A.r;if(A.dp?.r===r)return;const d=deep(),o=A.dp={r,d,d0:d,ok:false},fin=v=>{if(o.ok)return;o.ok=true;o.d=v;if(A.dp===o&&A.open)fill(v,false)};askDeep(d).then(fin,()=>fin(d));setTimeout(()=>fin(d),26000)}
 function scr(y){A.sc=y/H;$('#veil').style.opacity=clamp((A.sc-.04)/.5);$('#rt').style.opacity=clamp((A.sc-.45)/.2)}
 function read(){$('#back').hidden=true;prep();build(A.dp.d);fill(A.dp.d,!A.dp.ok);RE.hidden=false;RE.scrollTop=0;scr(0);GL_={t:0,on:1,v:0,y:0};$('#mc').classList.toggle('mo',!RM);$('#acts').hidden=$('#tail').hidden=!!A.shared;$('#join').hidden=!A.shared;$('#share').hidden=!WEB;$('#sn').hidden=!WEB||!!A.shared;$('#share').textContent='공유하기';A.url='';RE.focus({preventScroll:true})}
 /* 답이 뜨고 잠시 뒤, 용수철처럼 해설로 넘어간다. 손이 닿으면 멈춘다 */
@@ -1101,6 +1132,7 @@ function size(){W=cv.clientWidth||innerWidth;H=cv.clientHeight||innerHeight;dpr=
 function place(){const s=H<700;box.r=Math.min(W*.235,H*.122,120);box.y=s?.46:.45;if(!A.open)dy.t=box.y;const bt=H-$('footer').offsetHeight-(s?70:88),t0=s?136:164;g.r=Math.min(W*.42,(bt-t0)/2.2,205);g.y=(t0+bt)/2;
  Object.assign(MO.style,{width:box.r*2+'px',height:box.r*2+'px',left:`calc(50% - ${box.r}px)`,top:box.y*H-box.r+'px'});const e=$('#word'),R=box.r*1.08,fz=R*(e.textContent.length>2?.60:.84);X.save();X.font=`400 ${fz}px "Stellar Serif"`;X.textAlign='center';X.textBaseline='alphabetic';const m=X.measureText(e.textContent||'아직');X.restore();e.style.fontSize=fz+'px';e.style.left=-(m.actualBoundingBoxRight-m.actualBoundingBoxLeft)/2+'px';e.style.right='auto';e.style.width='100%';e.style.top=(s?.285:.30)*H-(fz/2+(m.fontBoundingBoxAscent-m.fontBoundingBoxDescent)/2+(m.actualBoundingBoxDescent-m.actualBoundingBoxAscent)/2)+'px';
  const PR=Math.min(W*.195,H*.11);for(const q of['#n0','#n1'])$(q).style.top=H*.45+PR+24+'px'}
+const PVx=$('#pv'),pvo=v=>{PVx.hidden=!v;if(v){PVx.scrollTop=0;PVx.focus({preventScroll:true})}};document.querySelectorAll('.pvb').forEach(b=>b.onclick=()=>{tap();pvo(true)});$('#pvx').onclick=()=>pvo(false);addEventListener('keydown',e=>{if(e.key==='Escape')pvo(false)});
 $('#src').onclick=()=>toast('별: 유럽우주국 히파르코스 위성 목록(XHIP), d3-celestial(BSD). 행성: 파리 경도국 VSOP87, Astronomy Engine(MIT). 지도: Natural Earth. 행정동 경계: 통계청 SGIS(공공누리 제1유형), vuski/admdongkor(CC BY 4.0), 단순화함.',7000);
 visualViewport?.addEventListener('resize',()=>{const v=visualViewport,k=innerHeight-v.height>120;document.body.classList.toggle('kb',k);$('footer').style.transform=k?`translateY(${-(innerHeight-v.height-v.offsetTop)}px)`:''});addEventListener('resize',size);
 /* ── 소리: 음악도 효과음도 전부 여기서 직접 만든다(음원 파일 없음) ── */
