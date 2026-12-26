@@ -929,7 +929,7 @@ function dial(){g.a=clamp(gA.v);const r=A.r;if(!r||g.a<.01)return;const p=A.cp,R
  if(p<.35)H_(day,p<.175?'행성 자리는 파리 경도국 계산식<br>VSOP87로 구해요':'지구와 행성의 자리를 따로 구해,<br>여기서 보이는 방향으로 바꿔요');
  else if(p<.466)H_(A.name,'동네 위치와 지금 시각으로 지평선을 세워요');
  else if(act){const n=act[2],au=Astronomy.GeoVector(n,new Date(A.ms),true).Length(),m=au*8.3168;H_(`${PN[n]}, ${deg(HE.mod(act[0],360))}`,`지구에서 ${km(au*149597870)}, 빛으로 ${m<1?(m*60).toFixed(1)+'초':m<60?Math.round(m)+'분':Math.floor(m/60)+'시간 '+Math.round(m%60)+'분'} 거리예요`,ORD.indexOf(n)<4?'각도는 춘분점을 0°로 놓고 재요':'빛이 지구까지 오는 시간도 빼고 재요')}
- else if(p>=.75)H_(p<.91?A.name:'',p<.91?'1647년에 나온 점성술 책의 방식이에요':r.me===r.it?'칠해진 두 칸의 주인이 같은 별이에요.<br>그래서 당신 쪽은 달이 대신해요':`칠해진 칸은 당신과 ${DT.who[kOf()]}의 자리예요.<br>점선 끝이 그 칸의 주인 별이에요`,p<.91?'그 책처럼 하늘을 열두 칸으로 나눠요. 레기오몬타누스 방식이에요':'');
+ else if(p>=.75)H_(p<.91?A.name:'',p<.91?'1647년에 나온 점성술 책의 방식이에요':r.me===r.it?'칠해진 두 칸의 주인이 같은 별이에요.<br>그래서 당신 쪽은 달이 대신해요':`칠해진 칸은 당신과 ${FB('who')}의 자리예요.<br>점선 끝이 그 칸의 주인 별이에요`,p<.91?'그 책처럼 하늘을 열두 칸으로 나눠요. 레기오몬타누스 방식이에요':'');
  say($('#cT'),p<.35?'당신이 물어본 순간으로<br>별들이 모이고 있어요':p<.466?'이제, 당신이 선 곳에서<br>올려다볼게요':p<.75?ASK[act?act[2]:ORD[clamp(Math.floor((p-.466)/.04),0,6)]]:p<.91?`이 질문의 답은 하늘의<br>${NTH[A.kd.h-1]} 번째 방에 있어요`:r.me===r.it?`당신과 ${jo(A.kd.who,'은','는')}<br>같은 별, ${PN[r.me]}`:`당신은 ${PN[r.me]},<br>${jo(A.kd.who,'은','는')} ${PN[r.it]}`);
  if(p>=1&&!A.cd){A.cd=1;ui()}}
 const km=x=>x>=1e8?`${Math.floor(x/1e8)}억 ${Math.round(x%1e8/1e4).toLocaleString()}만 km`:`${Math.round(x/1e4).toLocaleString()}만 km`;let popT;
@@ -1044,7 +1044,7 @@ function open(){const r=A.r,y=r.yes;A.open=true;op.t=1;dr.t=1.08;dy.t=H<700?.285
 /* ── 자세한 해석. 근거는 바로 보여 주고, 풀이는 AI가 쓰거나 준비된 문장을 쓴다 ── */
 const PRS=k=>[0,1,6].includes(k),day=(j,r=A.r)=>{const a=kst(j*DAY+3e4),n=Math.floor(j+.375)-Math.floor(r.j+.375);return n<=0?'오늘':n===1?'내일':`${a.m}월 ${a.d}일쯤`},at_=d=>/일쯤$/.test(d)?d+'에':d,AN={0:'한자리에서 만남',60:'60°로 부드럽게 만남',90:'90°로 부딪힘',120:'120°로 가장 편하게 만남',180:'180°로 마주 섬'},ev=a=>[a.n,a.s,`${a.h+1}번째 방(${HM[a.h]})`,a.pw>0?'힘이 강한 자리':a.pw<0?'힘이 약한 자리':'',a.bu?'태양에 가려짐':'',a.back?'뒤로 가는 중':''].filter(Boolean).join(', ');
 function why(){const r=A.r,h=howOf(r),m=PN[r.me],i=PN[r.it],t=r.tests?.[0]||{},pr=r.pair?`${jo(PN[r.pair[0]],'과','와')} ${jo(PN[r.pair[1]],'이','가')} ${AN[r.aspect]}`:'';
- if(h==='same')return`${jo('당신','과','와')} ${DT.who[kOf()]} 모두 ${m}`;if(h==='home')return star(r.it).h===0?`${DT.who[kOf()]}의 별 ${jo(i,'이','가')} 당신의 방에 들어와 있음`:`당신의 별 ${jo(m,'이','가')} ${DT.who[kOf()]}의 방에 들어가 있음`;
+ if(h==='same')return`${jo('당신','과','와')} ${FB('who')} 모두 ${m}`;if(h==='home')return star(r.it).h===0?`${FB('who')}의 별 ${jo(i,'이','가')} 당신의 방에 들어와 있음`:`당신의 별 ${jo(m,'이','가')} ${FB('who')}의 방에 들어가 있음`;
  if(h==='carry')return`${jo(PN[r.via],'이','가')} ${jo(m,'과','와')} ${i} 사이를 오가며 이어 줌`;if(h==='gather')return`${jo(m,'과','와')} ${jo(i,'이','가')} 함께 ${PN[r.via]}에게 다가감`;
  if(r.how==='moon')return`달이 둘 사이를 이어 줌. ${pr}`;if(pr)return pr;if(h==='block')return`${jo(m,'과','와')} ${jo(i,'이','가')} 만나기 전에 ${jo(PN[t.by],'이','가')} 먼저 끼어듦`;if(h==='turn')return`만나기 전에 ${jo(PN[t.by],'이','가')} 방향을 바꿈`;if(h==='far')return`${jo(m,'과','와')} ${i}의 만남이 아직 멀리 있음`;return`${jo(m,'과','와')} ${jo(i,'이','가')} 곧 만나는 각도가 없음`}
 const lead=()=>{const r=A.r,m=PN[r.me],i=PN[r.it],h=howOf(r),d=r.at?at_(day(r.at)):'',g=r.aspect===0?'한자리에서 만나요':`${r.aspect}°로 이어져요`,[p,q]=(r.run||r.pair||[]).map(n=>PN[n]);
@@ -1063,7 +1063,7 @@ function deep(){const r=A.r,k=kOf(),a=star(r.me),b=star(r.it),n=PRS(k)?0:1,w=FB(
  {id:'why',t:r.yes?'왜 되냐면':'왜 다음이냐면',l:lead(),x:n?DT.how2[howOf(r)]:pick(DT.how[howOf(r)]),e:why()},
  {id:'when',t:'언제쯤',x:span(),e:''},
  {id:'do',t:'이렇게 해 보세요',x:doing(),e:''},
- {id:'sig',t:'이런 신호를 보세요',li:[['풀리는 신호',FB('sig')[0]],['멈출 신호',FB('sig')[1]]],e:''}]}
+ {id:'sig',t:'이런 신호를 보세요',li:[['풀리는 신호',(!r.yes&&FB('sig')===DT.uni.sig?'다른 지원 학교에서 먼저 소식이 와요':FB('sig')[0])],['멈출 신호',FB('sig')[1]]],e:''}]}
 /* 짧은 요청문. 계산과 판정은 여기서 끝났으므로 차트 숫자는 보내지 않고, 뜻만 몇 낱말로 넘긴다 */
 function deepMsg(){const f=facts(),k=f.k;
  return`질문 "${f.q.replace(/["\n]/g,' ')}"
@@ -1117,7 +1117,7 @@ function paint(c,t){const[w,h]=fit(c);c._t=t;FIG[c._f].d(c.getContext('2d'),w,h,
 const RE=$('#read'),IO=new IntersectionObserver(l=>l.forEach(o=>{if(!o.isIntersecting)return;IO.unobserve(o.target);const e=o.target;if(e.tagName==='SECTION'){e.classList.add('vi');return}if(e.tagName!=='CANVAS'){e.classList.add('in');return}const t0=performance.now(),go_=()=>{const t=RM?1:(performance.now()-t0)/1300;paint(e,clamp(t));if(t<1&&e.isConnected)requestAnimationFrame(go_)};go_()}),{root:RE,threshold:.35});
 const I2=new IntersectionObserver(l=>l.forEach(o=>{if(o.isIntersecting){I2.unobserve(o.target);o.target.classList.add('vi')}}),{root:RE,threshold:.04,rootMargin:'0px 0px -7% 0px'});
 const el=(t,c,s)=>{const e=document.createElement(t);if(c)e.className=c;if(s!=null)e.textContent=s;return e};
-function build(d){IO.disconnect();const w=DT.who[kOf()],r=A.r;$('#mc').replaceChildren(...d.filter(x=>x.id!=='one').map(x=>{const s=el('section');s.dataset.id=x.id;s.append(el('h3','',x.t));
+function build(d){IO.disconnect();const w=FB('who'),r=A.r;$('#mc').replaceChildren(...d.filter(x=>x.id!=='one').map(x=>{const s=el('section');s.dataset.id=x.id;s.append(el('h3','',x.t));
  if(x.id==='it'&&r.me!==r.it)[[r.me,'나'],[r.it,w]].forEach(([n,l])=>{const v=score(n),g=el('div','sc'),c=el('canvas'),m=el('div');m.append(el('span','',l),el('i'));g.style.setProperty('--v',clamp((v+20)/44,.04,1).toFixed(3));g.append(c,m,el('b','',(v>0?'+':v<0?'−':'')+Math.abs(v)));s.append(g);IO.observe(g);c.width=c.height=132;const q=c.getContext('2d');q.scale(3,3);orb(q,n,22,22,17)});
  else if(FIG[x.id]&&(FIG[x.id].ok?.()??true)&&!(x.id==='flow'&&!r.moon.length)){const c=el('canvas');c._f=x.id;c.style.height=FIG[x.id].h+'px';c.setAttribute('aria-hidden','true');s.append(c);IO.observe(c)}
  if(x.q){s.append(el('p','qt tx'));const c=el('button','cp','복사하기');c.onclick=async()=>{tap();try{await navigator.clipboard.writeText(s.querySelector('.tx').textContent);c.textContent='복사했어요'}catch{c.textContent='길게 눌러 복사하세요'}};s.append(c)}
@@ -1140,7 +1140,7 @@ function sheet(){const S=3,WW=360,M=24,IN=WW-M*2,r=A.r,d=A.dp.d,ops=[];let y=0;c
  const sn=A.sun,hh=sn?WW*sn.h/sn.w:250;ops.push(x=>{if(sn){x.drawImage(sn.c,0,0,WW,hh);const G=x.createLinearGradient(0,hh*.72,0,hh);G.addColorStop(0,'rgba(26,26,26,0)');G.addColorStop(1,'#1a1a1a');x.fillStyle=G;x.fillRect(0,hh*.72,WW,hh*.28+1)}const k=sn?WW/sn.w:1;x.font=`400 ${sn?sn.f*k:80}px ${SF}`;x.fillStyle=sn&&r.yes?'#1c1c1c':'#fff';x.textAlign='center';x.textBaseline='middle';const w=r.yes?'된다':'다음에',q=x.measureText(w);x.fillText(w,WW/2,(sn?sn.y*k:125)+(q.actualBoundingBoxAscent-q.actualBoundingBoxDescent)/2)});y=hh+4;
  tx(qe.value.trim(),`500 14.5px ${PF}`,21,.75);y+=3;tx($('#aT').textContent,`400 32px ${SF}`,39);y+=3;tx(d.find(x=>x.id==='one').x,`600 16px ${PF}`,24);y+=34;
  for(const s of d){if(s.id==='one')continue;tx(s.t,`400 24px ${SF}`,31);y+=8;
-  if(s.id==='it'&&r.me!==r.it){for(const[n,l]of[[r.me,'나'],[r.it,DT.who[kOf()]]]){const v=score(n),yy=y;ops.push(x=>{orb(x,n,M+22,yy+22,17);x.font=`500 13px ${PF}`;x.fillStyle='rgba(255,255,255,.75)';x.textAlign='left';x.textBaseline='middle';x.fillText(l,M+56,yy+12);x.fillStyle='rgba(255,255,255,.13)';x.beginPath();x.roundRect(M+56,yy+25,IN-100,7,4);x.fill();x.fillStyle='#fff';x.beginPath();x.roundRect(M+56,yy+25,(IN-100)*clamp((v+20)/44,.04,1),7,4);x.fill();x.font=`650 16px ${PF}`;x.textAlign='right';x.fillText((v>0?'+':v<0?'−':'')+Math.abs(v),WW-M,yy+22)});y+=54}y+=4}
+  if(s.id==='it'&&r.me!==r.it){for(const[n,l]of[[r.me,'나'],[r.it,FB('who')]]){const v=score(n),yy=y;ops.push(x=>{orb(x,n,M+22,yy+22,17);x.font=`500 13px ${PF}`;x.fillStyle='rgba(255,255,255,.75)';x.textAlign='left';x.textBaseline='middle';x.fillText(l,M+56,yy+12);x.fillStyle='rgba(255,255,255,.13)';x.beginPath();x.roundRect(M+56,yy+25,IN-100,7,4);x.fill();x.fillStyle='#fff';x.beginPath();x.roundRect(M+56,yy+25,(IN-100)*clamp((v+20)/44,.04,1),7,4);x.fill();x.font=`650 16px ${PF}`;x.textAlign='right';x.fillText((v>0?'+':v<0?'−':'')+Math.abs(v),WW-M,yy+22)});y+=54}y+=4}
   else if(FIG[s.id]&&(FIG[s.id].ok?.()??true)&&!(s.id==='flow'&&!r.moon.length)){const h=FIG[s.id].h,yy=y;ops.push(x=>{x.save();x.translate(M,yy);x.beginPath();x.rect(-4,0,IN+8,h);x.clip();FIG[s.id].d(x,IN,h,1);x.restore()});y+=h+8}
   if(s.x)tx((s.l?s.l+' ':'')+s.x,`500 15.5px ${PF}`,26,.93);
   if(s.li)for(const[a,b]of s.li){const y0=y;tx(a,`600 14px ${PF}`,23,.62,M,88);const y1=y;y=y0;tx(b,`500 15px ${PF}`,23,.95,M+96,IN-96);y=Math.max(y,y1)+7}
