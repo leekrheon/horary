@@ -30,7 +30,7 @@ async function set(key: string) {
   throw new Bad("no-" + key);
 }
 const getRule = () => set("rule2").catch(() => PE.RULE);
-// read는 쓰기 전에 질문을 짚어 보는 메모라 앱으로 보내지 않는다. word는 비어 있어도 된다(앱이 제 표에서 고른다)
+// clue, knot, root, key는 쓰기 전에 질문을 짚어 보는 메모라 앱으로 보내지 않는다. word는 비어 있어도 된다(앱이 제 표에서 고른다)
 const KEYS = PE.KEYS;
 const SCHEMA = { type: "object", additionalProperties: false, required: KEYS, properties: Object.fromEntries(KEYS.map((k) => [k, { type: "string" }])) };
 
@@ -80,7 +80,7 @@ async function ask(input: string, b: any) {
     if (a.status === 200) {
             const t = (a.j.output ?? []).flatMap((o: any) => o.content ?? []).filter((c: any) => c.type === "output_text").map((c: any) => c.text).join("");
       let v: any; try { v = JSON.parse(t); } catch { throw new Bad(`${m} cut:${a.j?.incomplete_details?.reason ?? "text"}`); }
-      if (!KEYS.every((k) => typeof v[k] === "string" && (k === "word" || k === "read" || k === "bold" || v[k].trim()))) throw new Bad(`${m} empty`);
+      if (!KEYS.every((k) => typeof v[k] === "string" && (k === "word" || /^(clue|knot|root|key)$/.test(k) || v[k].trim()))) throw new Bad(`${m} empty`);
       v = PE.join(v);
       // 소제목과 굵은 글씨를 모르는 예전 앱이 열려 있으면 본문만 준다
       if (b.f !== 2) for (const k of Object.keys(v)) if (typeof v[k] === "string") { const l = v[k].split(/\s*\n\s*/).filter(Boolean); if (l.length > 1 && l[0].length <= 34) l.shift(); v[k] = l.join(" ").replace(/\*\*/g, ""); }
