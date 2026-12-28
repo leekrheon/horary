@@ -1437,7 +1437,7 @@ function facts(){const r=A.r,k=kst(A.ms),s=n=>{const a=star(n);return[['up','dow
 const viaWeb=()=>fetch(API,{method:'POST',headers:{'content-type':'application/json',authorization:'Bearer '+PUB,apikey:PUB},body:JSON.stringify(facts()),signal:AbortSignal.timeout?.(24000)}).then(r=>{if(!r.ok)throw 0;return r.json()});
 const noStar=t=>{const k=t.split(/(?<=[.!?])\s+/).filter(x=>!/(당신|상대|사람|그쪽|두|그 일)의?\s?별|별(이|은|의|자리)\s|행성|태양|수성|금성|화성|목성|토성|점괘|기운이/.test(x)||/별|금성|화성|행성|태양/.test(qe.value));return k.join(' ')||t};
 const bare=t=>t.replace(/\*\*/g,''),cut=(t,n)=>{if(t.length<=n)return t;const a=t.slice(0,n),i=Math.max(a.lastIndexOf('. '),a.lastIndexOf('.\n'),a.lastIndexOf('? '));return i>n*.4?a.slice(0,i+1):a},
- split=t=>{const l=t.split(/\s*(?:\n|‖)\s*/).map(x=>x.replace(/^#+\s*/,'').trim()).filter(Boolean),h=l.length>1&&bare(l[0]).length<=34?bare(l.shift()).replace(/^["'“]|[.,"'”]$/g,''):'';return{h,x:l.map(noStar).join('\n')}},
+ split=t=>{const l=t.split(/\s*(?:\n|‖)\s*/).map(x=>x.replace(/^#+\s*/,'').trim()).filter(Boolean),h=l.length>1&&bare(l[0]).length<=48?bare(l.shift()).replace(/^["'“]|[.,"'”]$/g,''):'';return{h,x:l.map(noStar).join('\n')}},
  pack=x=>(x.h?x.h+'‖':'')+x.x.replace(/\n/g,'‖'),
  rich=(p,t)=>p.replaceChildren(...t.split('\n').map(l=>{const s=el('span','pg');l.split(/\*\*(.+?)\*\*/).forEach((v,i)=>v&&s.append(i%2?el('b','',v):bare(v)));return s}));
 function askDeep(d){return SMP.then(f=>{if(f)return f.json(deepMsg(),{effort:'low'});if(WEB)return viaWeb();throw 0}).then(PE.join).then(v=>{const c=(k,n)=>typeof v?.[k]==='string'&&v[k].trim().length>=n?v[k].trim():null,T_={};
