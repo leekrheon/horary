@@ -1065,9 +1065,10 @@ let spin=0,rush=0;const wz=()=>A.k==='moment'?1+.08*A.hold*A.hold+2.4*A.wp*A.wp:
  for(const o of Q){if(o.a<.01)continue;p=fs('pl');gl.uniform3f(p.u('uP'),o.x*dpr,h-o.y*dpr,o.r*dpr);gl.uniform1f(p.u('uI'),({Sun:0,Moon:1,Mercury:2,Venus:3,Mars:4,Jupiter:5,Saturn:6,Earth:7})[o.n]);gl.uniform1f(p.u('uA'),o.a);gl.uniform1f(p.u('uK'),o.r>30?.085:o.r>18?.045:0);gl.uniform1f(p.u('uDt'),clamp((o.r-9)/16));gl.uniform2f(p.u('uY'),o.yaw,o.pit||.1);gl.uniform3fv(p.u('uL'),o.L||[-.55,.50,.67]);gl.drawArrays(gl.TRIANGLE_STRIP,0,4)}
  if(eA.v>.01){p=fs('ecl');gl.uniform4f(p.u('uD'),cx,h-(dy.v-A.sc)*H*dpr,box.r*dr.v*dpr,0);gl.uniform2f(p.u('uMo'),mo.x.v,-mo.y.v);gl.uniform1f(p.u('uA'),clamp(eA.v));gl.uniform1f(p.u('uO'),clamp(op.v));gl.uniform1f(p.u('uY'),A.r&&A.r.yes?1:0);gl.drawArrays(gl.TRIANGLE_STRIP,0,4)}}
 /* ── 계산: 태양계를 지금 시각까지 돌리고, 지구로 옮겨 와 각도를 잰다 ── */
-const FO=900,LEN=46,gA=sp(0,16,8),eA=sp(0,10,6.3),pA=sp(0,14,7.5),rA=sp(0,14,7.5);
-/* STP: 지구에서 가까운 행성 순서, ORD: 하늘을 한 방향으로 훑는 순서 */
-let STP=['Earth','Mars','Jupiter'],ORD=B.slice();function route(){const at=n=>{const l=helio(n,A.ms)*RD;return[Math.cos(l)*HR[n],Math.sin(l)*HR[n]]},left=['Mars','Jupiter','Saturn'];STP=['Earth'];while(STP.length<3){const c=at(STP[STP.length-1]),d=n=>{const q=at(n);return Math.hypot(q[0]-c[0],q[1]-c[1])};left.sort((a,b)=>d(a)-d(b));STP.push(left.shift())}
+/* CP0: 계산 장면이 시작하는 지점. 행성이 배열되는 인트로부터 연다 */
+const FO=900,LEN=46,CP0=.325,gA=sp(0,16,8),eA=sp(0,10,6.3),pA=sp(0,14,7.5),rA=sp(0,14,7.5);
+/* ORD: 하늘을 한 방향으로 훑는 순서 */
+let ORD=B.slice();function route(){
  const L=B.map(n=>[n,HE.mod(A.r.lons[n],360)]).sort((a,b)=>a[1]-b[1]);let k=0,m=-1;L.forEach((x,i)=>{const g=HE.mod(x[1]-L[(i+6)%7][1],360);if(g>m){m=g;k=i}});ORD=[...L.slice(k),...L.slice(0,k)].map(x=>x[0])}
 /* 전통 원형 차트의 구성을 직접 그린다: 바깥 별자리 띠, 하우스 번호, 행성 기호, 각도선 */
 let RF={},GA={};function slots(){const L=B.map(n=>[n,HE.mod(A.r.lons[n],360)]).sort((a,b)=>a[1]-b[1]),lv=[.64,.50];let k=0;L.forEach((x,i)=>{const p=L[i-1];k=p&&x[1]-p[1]<13?1-k:0;RF[x[0]]=lv[k]});
@@ -1107,13 +1108,13 @@ const ASK={Sun:'당신이 정말 원하는 건<br>무엇인지',Moon:'이 이야
 const helio=(n,ms)=>Astronomy.EclipticLongitude(n,new Date(ms));
 function dial(){g.a=clamp(gA.v);const r=A.r;if(!r||g.a<.01)return;const p=A.cp,R=g.r,k0=kst(A.ms);
  const mv=ss(.355,.445,p),hd=g.hd=ss(.755,.90,p),hi=g.hi=ss(.915,.955,p),ro=-HE.norm(r.asc)*hd;g.gr=-ro*RD;g.ag=ss(.39,.455,p);g.ah=1-ss(.355,.43,p);
- /* 시각: 400일 전에서 지금까지, 점점 느려진다. 위치는 매 순간 실제 천체력으로 푼다 */
- const q=1-Math.pow(1-clamp(p/.33),2.6),sim=A.ms-(1-q)*190*DAY;const sl=HE.mod(helio('Earth',sim)+180,360),P={};
+ /* 시각: 190일 전에서 지금까지, 점점 느려지며 제자리로 배열된다. 위치는 매 순간 실제 천체력으로 푼다 */
+ const q=1-Math.pow(1-clamp((p-CP0)/.10),2.6),sim=A.ms-(1-q)*190*DAY;const sl=HE.mod(helio('Earth',sim)+180,360),P={};
  const gr_=n=>mix(RR[n],RF[n],hd)*R,geo=n=>on(r.lons[n]+ro,gr_(n));
  HB.forEach((n,i)=>{const L=helio(n,sim),h=on(L,HR[n]*R),t=n==='Earth'?[0,0]:geo(n);P[n]=[mix(h[0],t[0],mv),mix(h[1],t[1],mv)];g.he.splice(i*3,3,HE.mod(L*RD,2*Math.PI),HR[n]*R,1)});
  {const t=geo('Sun');P.Sun=[t[0]*mv,t[1]*mv];g.hc=P.Sun;const ml=HE.lon('Moon',sim/DAY),m=on(ml,.10*R),u=geo('Moon');P.Moon=[mix(P.Earth[0]+m[0],u[0],mv),mix(P.Earth[1]+m[1],u[1],mv)]}
  /* 가까이 다가가 한 행성씩 옮겨 다닌다 */
- {const mi=Math.floor((p-.466)/.04),[n,D,th]=p<.085?['Sun',340,1.04]:p<.325?[STP[p<.205?0:1],300,1.04]:p<.466?[0,340,1.02]:p<.746?[ORD[mi],320,1]:[0,FO,0],t=n?[P[n][0]*.92,P[n][1]*.92]:[0,0];const key=(n||'c'+D)+'';if(land<0){land=0;tgt=key;off=null;cm.x.v=t[0];cm.y.v=t[1];cm.D.v=RM?D:2300;cm.th.v=th;off={x:0,y:0,D:cm.D.v,th,u:0,d:2.1}}else if(tgt!==key){tgt=key;const x=cm.x.v-t[0],y=cm.y.v-t[1],l=Math.hypot(x,y);off={x,y,D:cm.D.v,th:cm.th.v,u:0,d:n?(p>.45?1.35:2):D>500?5.2:2.2};if(D>500)fly(.5,1);else if(live())whoosh(1.6,.16,160,700,.5)}
+ {const mi=Math.floor((p-.466)/.04),[n,D,th]=p<.466?[0,340,1.02]:p<.746?[ORD[mi],320,1]:[0,FO,0],t=n?[P[n][0]*.92,P[n][1]*.92]:[0,0];const key=(n||'c'+D)+'';if(land<0){land=0;tgt=key;off=null;cm.x.v=t[0];cm.y.v=t[1];cm.D.v=RM?D:2300;cm.th.v=th;off={x:0,y:0,D:cm.D.v,th,u:0,d:2.1}}else if(tgt!==key){tgt=key;const x=cm.x.v-t[0],y=cm.y.v-t[1],l=Math.hypot(x,y);off={x,y,D:cm.D.v,th:cm.th.v,u:0,d:n?.9:D>500?5.2:2.2};if(D>500)fly(.5,1);else if(live())whoosh(1.6,.16,160,700,.5)}
   /* 거리는 그대로 두고 옆으로만 천천히 옮겨 간다 */
   if(off){off.u=Math.min(1,off.u+fdt/(RM?.01:off.d));const u=off.u,e=u*u*u*(u*(6*u-15)+10),c=cm.x.v,d=cm.y.v,D0=cm.D.v;cm.x.v=t[0]+off.x*(1-e);cm.y.v=t[1]+off.y*(1-e);cm.D.v=Math.exp(mix(Math.log(off.D),Math.log(D),e));cm.th.v=mix(off.th,th,e);const q=1/Math.max(fdt,.004);cm.x.s=(cm.x.v-c)*q;cm.y.s=(cm.y.v-d)*q;cm.D.s=(cm.D.v-D0)*q}
   const z=land0>0?1-ss(0,1,1-land0):0;g.ox=(seed.x0-W/2)*z;g.oy=(seed.y0-g.y)*z;
@@ -1129,11 +1130,10 @@ function dial(){g.a=clamp(gA.v);const r=A.r;if(!r||g.a<.01)return;const p=A.cp,R
  g.hs=r.cusps.map(c=>(c+ro)*RD);const h=A.kd.h,w=i=>HE.mod(r.cusps[i%12]-r.cusps[i-1],360);g.sa=[HE.mod(g.hs[0],2*Math.PI),w(1)*RD,HE.mod(g.hs[h-1],2*Math.PI),w(h)*RD];
  if(done>land&&A.k==='calc'){blip(done+1,1);thud(.35)}land=done;
  const d=kst(sim),day=`${new Date(sim+324e5).getUTCFullYear()}년 ${d.m}월 ${d.d}일`,H_=(b,t,w='')=>{const e=$('#hud');if(e._b!==b){e._b=b;e.firstChild.textContent=b}say(e.children[1],t);say(e.children[2],w)};
- if(p<.35)H_(day,p<.175?'행성 자리는 파리 경도국 계산식<br>VSOP87로 구해요':'지구와 행성의 자리를 따로 구해,<br>여기서 보이는 방향으로 바꿔요');
- else if(p<.466)H_(A.name,'동네 위치와 지금 시각으로 지평선을 세워요');
+ if(p<.466)H_(day,'동네 위치와 지금 시각으로 지평선을 세워요','행성 자리는 VSOP87 계산식으로 구해요');
  else if(act){const n=act[2],au=Astronomy.GeoVector(n,new Date(A.ms),true).Length(),m=au*8.3168;H_(`${PN[n]}, ${deg(HE.mod(act[0],360))}`,`지구에서 ${km(au*149597870)}, 빛으로 ${m<1?(m*60).toFixed(1)+'초':m<60?Math.round(m)+'분':Math.floor(m/60)+'시간 '+Math.round(m%60)+'분'} 거리예요`,ORD.indexOf(n)<4?'각도는 춘분점을 0°로 놓고 재요':'빛이 지구까지 오는 시간도 빼고 재요')}
  else if(p>=.75)H_(p<.91?A.name:'',p<.91?'1647년에 나온 점성술 책의 방식이에요':r.me===r.it?'칠해진 두 칸의 주인이 같은 별이에요.<br>그래서 당신 쪽은 달이 대신해요':`칠해진 칸은 당신과 ${FB()}의 자리예요.<br>점선 끝이 그 칸의 주인 별이에요`,p<.91?'그 책처럼 하늘을 열두 칸으로 나눠요. 레기오몬타누스 방식이에요':'');
- say($('#cT'),p<.35?'당신이 물어본 순간으로<br>별들이 모이고 있어요':p<.466?'이제, 당신이 선 곳에서<br>올려다볼게요':p<.75?ASK[act?act[2]:ORD[clamp(Math.floor((p-.466)/.04),0,6)]]:p<.91?`이 질문의 답은 하늘의<br>${NTH[A.kd.h-1]} 번째 방에 있어요`:r.me===r.it?`당신과 ${jo(A.kd.who,'은','는')}<br>같은 별, ${PN[r.me]}`:`당신은 ${PN[r.me]},<br>${jo(A.kd.who,'은','는')} ${PN[r.it]}`);
+ say($('#cT'),p<.466?'이제, 당신이 선 곳에서<br>올려다볼게요':p<.75?ASK[act?act[2]:ORD[clamp(Math.floor((p-.466)/.04),0,6)]]:p<.91?`이 질문의 답은 하늘의<br>${NTH[A.kd.h-1]} 번째 방에 있어요`:r.me===r.it?`당신과 ${jo(A.kd.who,'은','는')}<br>같은 별, ${PN[r.me]}`:`당신은 ${PN[r.me]},<br>${jo(A.kd.who,'은','는')} ${PN[r.it]}`);
  if(p>=1&&!A.cd){A.cd=1;ui()}}
 const km=x=>x>=1e8?`${Math.floor(x/1e8)}억 ${Math.round(x%1e8/1e4).toLocaleString()}만 km`:`${Math.round(x/1e4).toLocaleString()}만 km`;let popT;
 const toast=(t,ms=2600)=>{const e=$('#pop');e.textContent=t;e.hidden=false;clearTimeout(popT);popT=setTimeout(()=>e.hidden=true,ms)};
@@ -1223,7 +1223,7 @@ const HL=document.createElement('label');HL.className='hp';HL.setAttribute('aria
 const SH=$('#shut'),SI=SH.querySelector('i');const hold=v=>{if(A.shot||A.k!=='moment')return;A.hot=v;SH.classList.toggle('h',v);buz=0;if(v){navigator.vibrate?.(18);tapI()}else{SI.style.transform='';navigator.vibrate?.(0);if(A.hold>.1)navigator.vibrate?.(8)}};SH.onpointerdown=e=>{SH.setPointerCapture(e.pointerId);hold(true)};SH.onpointerup=SH.onpointercancel=()=>hold(false);SH.oncontextmenu=e=>e.preventDefault();SH.onclick=e=>{if(!e.detail)hold(true)};
 function shoot(ms=Date.now()){A.shot=true;A.hot=false;SH.classList.remove('h');navigator.vibrate?.([35,45,25,40,60]);tapI();boom();whoosh(2.0,.55,180,3800,.2);A.wt=0;take(ms);
  say($('#mh'),'당신의 하늘을<br>찾았어요');SH.style.visibility='hidden';$('#sh').textContent=`실제 별 ${nS.toLocaleString()}개`;}
-function take(ms,cs){A.dp=null;A.ph={};A.sun=null;const r=A.r=HE.judge(ms,...A.ll,A.kd.h,90,cs),t=A.kd;A.ms=ms;A.open=false;A.cp=0;A.rp=0;land=-1;thAt=0;op.t=op.v=0;mo.x.t=mo.y.t=0;dr.t=1;sec.seal.classList.remove('open');A.cd=0;drg.th.t=drg.ps.t=0;route();slots();A.pair=r.me===r.it?[r.me,r.me==='Moon'?'Sun':'Moon']:[r.me,r.it];
+function take(ms,cs){A.dp=null;A.ph={};A.sun=null;const r=A.r=HE.judge(ms,...A.ll,A.kd.h,90,cs),t=A.kd;A.ms=ms;A.open=false;A.cp=CP0;A.rp=0;land=-1;thAt=0;op.t=op.v=0;mo.x.t=mo.y.t=0;dr.t=1;sec.seal.classList.remove('open');A.cd=0;drg.th.t=drg.ps.t=0;route();slots();A.pair=r.me===r.it?[r.me,r.me==='Moon'?'Sun':'Moon']:[r.me,r.it];
  $('#n0').innerHTML=`${A.shared?'물어본 사람':'당신'}<b>${PN[r.me]}</b>`;$('#n1').innerHTML=`${t.who}<b>${PN[r.it]}</b>`;$('#wT').innerHTML=r.me===r.it?'둘 다 같은 별이에요':'두 별이 이어지면,<br>답은 ‘된다’예요';
  $('#cq').textContent=qe.value.trim();
  $('#sq').textContent=qe.value.trim();$('#sT').innerHTML='답은 이미<br>저 뒤에 있어요';}
@@ -1415,7 +1415,7 @@ function music(){if(!live())return;const now_=AC.currentTime;if(nextT<now_-1)nex
   for(let k=0;k<4;k++)if(Math.random()<.72)bell(mid(c[2+(Math.random()*4|0)]+(Math.random()<.5?12:24)),t+k*2.1+Math.random()*1.4,.016+Math.random()*.014,mus,Math.random()*1.4-.7);nextT+=D}}
 /* 매 순간: 움직임의 빠르기가 그대로 소리가 된다 */
 let lcp=0,lrp=0;function mix_(dt){if(!live()){lcp=A.cp;lrp=A.rp;return}music();const t=AC.currentTime,S=(p,v,k=.08)=>p.setTargetAtTime(v,t,k),h=A.k==='moment'&&!A.shot?A.hold:0;
- const p=A.cp,c=A.k==='calc',orb=c&&p<.35?Math.pow(1-clamp(p/.35),1.1):c&&p<.466?.35:0;S(lp.orb.g,orb*.42+rush*.12+runV*.40);S(lp.orb.f,90+orb*230+rush*260+runV*380);if(lp.orb.p)S(lp.orb.p,Math.sin(T*(1+orb*3))*.7*orb);S(lp.orb2.g,orb*.085);S(lp.orb2.f,420+orb*900+Math.sin(T*(1.5+orb*4))*240*orb);
+ const p=A.cp,c=A.k==='calc',orb=c&&p<.466?Math.max(.35,Math.pow(1-clamp((p-CP0)/.10),1.1)):0;S(lp.orb.g,orb*.42+rush*.12+runV*.40);S(lp.orb.f,90+orb*230+rush*260+runV*380);if(lp.orb.p)S(lp.orb.p,Math.sin(T*(1+orb*3))*.7*orb);S(lp.orb2.g,orb*.085);S(lp.orb2.f,420+orb*900+Math.sin(T*(1.5+orb*4))*240*orb);
  S(lp.hold.g,h*h*.34);S(lp.hold.f,260+h*h*3200);lp.tone.forEach((o,i)=>{S(o.q.gain,h>.01?h*.05/(1+i*.3):0);S(o.o.frequency,o.b*(1+h*h*.5),.05)});S(mus.gain,h>.01?1-.55*h:A.shot&&A.k==='moment'?.5:1,.3);
  if(h>.02){tk+=dt*(5+h*22);if(tk>1){tk=0;tick(1400+h*2600,.4+h*.6)}}
  if(c&&g.ac[2]>.5&&g.ac[3]>0&&g.ac[3]<1){tk+=dt*22;if(tk>1){tk=0;tick(1700+g.ac[3]*1500,.9)}}
@@ -1429,8 +1429,9 @@ const SPR=[...Object.values(C),...Object.values(drg),gA,eA,pA,rA,op,dy,dr,mo.x,m
  if(A.k==='moment'&&A.shot){A.wt+=dt;if(A.wt>.75)C.gr.t=0;A.wp=RM?0:ss(.75,2.0,A.wt);if(A.wt>2.0){go('calc')}}else A.wp=0;sky_=A.k==='moment'&&A.shot?1-ss(.55,1,A.wp):Math.min(1,sky_+dt*.6);
  rush=A.k==='calc'?clamp((Math.abs(cm.D.s)*.8+Math.hypot(cm.x.s,cm.y.s)-160)/1500):0;spin=A.k==='moment'?(A.shot?spin+dt*.5*(1-A.wp):A.hold*A.hold*1.15):0;runV=A.k==='run'&&A.rp>0?Math.pow(1-clamp(A.rp/NOW),1.1):0;mix_(dt);
  if(A.hot){A.hold=Math.min(1,A.hold+dt/(RM?.3:1.7));{const h=A.hold,w=RM?0:Math.sin(T*(26+h*26))*(.012+.05*h*h),k=1-.20*(1-Math.exp(-h*7))+.05*h;SI.style.transform=`translate(${(RM?0:Math.sin(T*41)*2.4*h*h).toFixed(2)}px,0) scale(${(k+w).toFixed(4)},${(k-w).toFixed(4)})`}buz-=dt;if(buz<=0){buz=.15-.10*A.hold;if(navigator.vibrate)navigator.vibrate(Math.round(7+16*A.hold));else if(A.hold>.05&&Math.random()<.5)tapI()}if(A.hold>=1){SI.style.transform='';shoot()}}else if(!A.shot||A.k!=='moment')A.hold=Math.max(0,A.hold-dt*(A.shot?1.2:2));SH.querySelector('.pg').style.strokeDashoffset=100-100*A.hold;
- if(A.k==='calc'&&A.cp<1)A.cp=Math.min(1,A.cp+dt*(A.cp<.325?1.62:A.cp<.466?1.35:A.cp<.746?1.02:1.3)/(RM?.5:LEN));if(A.k==='run'&&A.wait>=0){A.wait+=dt;setRun((A.wait-.5)/8);if(A.wait>9.1){A.wait=-1;go('seal')}}
- if(Math.abs(cv.clientWidth-W)>.5||Math.abs(cv.clientHeight-H)>.5){bgF=false;size();$$('#mc canvas').forEach(c=>c._f&&c._t!=null&&paint(c,c._t))}fdt=dt;if(A.k==='calc')$('#pill').style.setProperty('--p',A.cp);Q.length=0;basis();dial();stars2();thread(dt);if(A.k==='seal')$('#word').style.transform=A.open?`translateY(${(dy.v-dy.t-A.sc)*H}px)`:'';Q.sort((a,b)=>(a.z||0)-(b.z||0));if(A.sc<1.02){draw();over(dt);snap();if(A.open&&!A.sun&&T-A.ot>2.4&&A.sc<.02)snapSun()}if(A.k==='place')map();glide(dt);
+ /* 행성 배열 3.5초, 각도 재기 8.4초, 칸 나누기 9초 */
+ if(A.k==='calc'&&A.cp<1)A.cp=Math.min(1,A.cp+dt*(A.cp<.466?1.85:A.cp<.746?1.53:1.3)/(RM?.5:LEN));if(A.k==='run'&&A.wait>=0){A.wait+=dt;setRun((A.wait-.5)/8);if(A.wait>9.1){A.wait=-1;go('seal')}}
+ if(Math.abs(cv.clientWidth-W)>.5||Math.abs(cv.clientHeight-H)>.5){bgF=false;size();$$('#mc canvas').forEach(c=>c._f&&c._t!=null&&paint(c,c._t))}fdt=dt;if(A.k==='calc')$('#pill').style.setProperty('--p',clamp((A.cp-CP0)/(1-CP0)));Q.length=0;basis();dial();stars2();thread(dt);if(A.k==='seal')$('#word').style.transform=A.open?`translateY(${(dy.v-dy.t-A.sc)*H}px)`:'';Q.sort((a,b)=>(a.z||0)-(b.z||0));if(A.sc<1.02){draw();over(dt);snap();if(A.open&&!A.sun&&T-A.ot>2.4&&A.sc<.02)snapSun()}if(A.k==='place')map();glide(dt);
  if(raw<.5){sl+=raw;if(++fr>=24){if(sl/fr>.036&&q>.8&&!window.__lock&&A.k!=='moment'){q=Math.max(.8,q*.9);bgF=false;size()}sl=fr=0}}requestAnimationFrame(frame)}
 initGL();size();check();go('intro');opened();document.fonts?.ready.then(size);window.__A=A;window.__go=go;window.__take=take;window.__msg=deepMsg;window.__facts=facts;window.__sheet=sheet;window.__score=score;window.__topic=v=>topicOf(v).k;window.__st=n=>stOf(star(n));window.__ex=(j,h)=>{A.kd=KD[h]||ETC;A.r=HE.judge(j,...A.ll,A.kd.h);A.ms=j;return plain()};requestAnimationFrame(t=>{now=t/1000;requestAnimationFrame(frame)});
 }
