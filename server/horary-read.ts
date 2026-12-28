@@ -20,7 +20,7 @@ const head = (o: string) => ({
 
 const HOW = ["easy","effort","same","carry","gather","home","block","turn","far","direct","none"];
 class Bad extends Error {}
-const memo = new Map<string, { v: string; at: number }>(); // 글쓰기 지시문은 horary_set 표에 있다(rule, yes, no, topic0~9). 고치면 1분 안에 반영된다
+const memo = new Map<string, { v: string; at: number }>(); // 쓸 모델(model)은 horary_set 표에 있다. 지시문은 pe.js의 RULE이고, 표에 rule2 칸을 만들면 그쪽을 먼저 쓴다. 고치면 1분 안에 반영된다
 async function set(key: string) {
   const m = memo.get(key);
   if (m && Date.now() - m.at < 60000) return m.v;
@@ -29,13 +29,9 @@ async function set(key: string) {
   if (m) return m.v;
   throw new Bad("no-" + key);
 }
-// 답에 맞는 지시(yes, no)만 골라 붙인다
-const getRule = async (b: any) => { const k = topic(b), g = PE.guide(b.q.replace(/[\u0000-\u001f"“”]/g, " ").trim(), k, b.yes); return (await Promise.all([set("rule"), set(b.yes ? "yes" : "no"), g ?? set("topic" + k)])).concat(WORD(b.yes)).join("\n\n"); };
-// word: 달 위에 크게 뜨는 한마디. 비어 있어도 해설은 보낸다(앱이 제 표에서 고른다)
-const WORD = (y: boolean) => "word 달 위에 크게 뜨는 한마디. 질문의 서술어를 받아 " + (y
-  ? '그렇다고 바로 답한다. 해도 되는지 물으면 해 보라는 말, 일어날지 물으면 일어난다는 말. 예: 온다, 붙는다, 고백해, 사도 돼, 다시 만난다.'
-  : '이번은 아니라고 부드럽게 답한다. 해도 되는지 물으면 미루거나 달리 할 말, 일어날지 물으면 아직이라는 말. 예: 아직 안 와, 다음 시험, 아껴 둬, 더 둘러봐, 아직 멀다.') + " 띄어쓰기까지 2~6자, 반말, 문장부호 없이. one과 뜻이 같아야 한다.";
-const KEYS = ["word", "one", "me", "it", "why", "when", "do", "say", "good", "stop"];
+const getRule = () => set("rule2").catch(() => PE.RULE);
+// read는 쓰기 전에 질문을 짚어 보는 메모라 앱으로 보내지 않는다. word는 비어 있어도 된다(앱이 제 표에서 고른다)
+const KEYS = ["read", "word", "one", "me", "it", "why", "when", "do", "good", "stop"];
 const SCHEMA = { type: "object", additionalProperties: false, required: KEYS, properties: Object.fromEntries(KEYS.map((k) => [k, { type: "string" }])) };
 
 const BLOCK = /자살|자해|죽고\s*싶|죽어\s*버리|사라지고\s*싶|암에|암일|수술|병에\s*걸|질병|죽을까|죽일|죽여|사망|소송|재판|로또|복권|토토|비트코인|주식|코인/;
@@ -50,7 +46,10 @@ function message(b: any): string | null {
   if (typeof b.yes !== "boolean" || !HOW.includes(b.how) || !isDay(b.today) || !isDay(b.when)) return null;
   if (!Array.isArray(b.me) || !num(b.me[0], 4) || !num(b.me[1], 12)) return null;
   if (b.it !== null && (!Array.isArray(b.it) || !num(b.it[0], 4) || !num(b.it[1], 12))) return null;
-  return `질문 "${q}"\n오늘 ${b.today}, 답: ${b.yes ? "이번에 된다" : "이번 말고 다음"}\n${PE.hint(q, topic(b), b)}\n점괘가 짚은 때: ${b.when}`;
+  // 새 앱만 보내는 것. 예전 앱이 열려 있으면 없을 수 있다
+  const p = Array.isArray(b.p) && num(b.p[0], 7) && num(b.p[1], 7) ? b.p : null, via = num(b.via, 7) ? b.via : null;
+  const w = typeof b.w === "string" && /^[가-힣][가-힣 ]{0,7}$/.test(b.w) ? b.w : b.yes ? "그렇다" : "이번은 아니다";
+  return PE.brief(q, topic(b), { yes: b.yes, how: b.how, today: b.today, when: b.when, me: b.me, it: b.it, p, via, w });
 }
 let plain = false;
 const miss = new Map<string, number>(); // 배포가 없던 모델은 5분 동안 건너뛴다
@@ -58,7 +57,7 @@ async function call(url: string, key: string, model: string, input: string, b: a
   const r = await fetch(url, {
     method: "POST", signal: AbortSignal.timeout(24000),
     headers: { "content-type": "application/json", ...(/\.azure\.com$/.test(new URL(url).hostname) ? { "api-key": key } : { authorization: `Bearer ${key}` }) },
-    body: JSON.stringify({ model, instructions: await getRule(b), input, store: false, max_output_tokens: 1600, ...(think ? { reasoning: { effort: /^gpt-5\.[1-9]/.test(model) ? "none" : "low" } } : { temperature: 0.7 }), text: { format: { type: "json_schema", name: "reading", strict: true, schema: SCHEMA } } }),
+    body: JSON.stringify({ model, instructions: await getRule(), input, store: false, max_output_tokens: 1600, ...(think ? { reasoning: { effort: /^gpt-5\.[1-9]/.test(model) ? "none" : "low" } } : { temperature: 0.7 }), text: { format: { type: "json_schema", name: "reading", strict: true, schema: SCHEMA } } }),
   });
   const j = await r.json().catch(() => ({}));
   return { status: r.status, j, code: String(j?.error?.code ?? ""), param: String(j?.error?.param ?? "") + String(j?.error?.message ?? "") };
@@ -78,7 +77,8 @@ async function ask(input: string, b: any) {
     if (a.status === 200) {
             const t = (a.j.output ?? []).flatMap((o: any) => o.content ?? []).filter((c: any) => c.type === "output_text").map((c: any) => c.text).join("");
       let v; try { v = JSON.parse(t); } catch { throw new Bad(`${m} cut:${a.j?.incomplete_details?.reason ?? "text"}`); }
-      if (!KEYS.every((k) => typeof v[k] === "string" && (k === "word" || v[k].trim()))) throw new Bad(`${m} empty`);
+      if (!KEYS.every((k) => typeof v[k] === "string" && (k === "word" || k === "read" || v[k].trim()))) throw new Bad(`${m} empty`);
+      delete v.read;
       return { v, note: `${a.j.model ?? m} in=${a.j.usage?.input_tokens} out=${a.j.usage?.output_tokens} think=${a.j.usage?.output_tokens_details?.reasoning_tokens ?? 0}` };
     }
     last = `${m} ${a.status} ${a.code}`; plain = false; miss.set(m, Date.now() + 3e5);
