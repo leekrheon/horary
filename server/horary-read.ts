@@ -8,7 +8,7 @@ import { PE } from "./pe.js";
 const env = (k: string) => (Deno.env.get(k) ?? "").trim();
 const URL0 = "https://juheon1155-9298-resource.services.ai.azure.com/api/projects/juheon1155-9298/openai/v1/responses";
 const GUESS = ["gpt-4.1-mini", "gpt-6-luna", "gpt-5.4-nano", "gpt-5-mini", "gpt-5-nano", "gpt-4o-mini"];
-const EACH = 12, ALL = 400; // 한 사람 하루, 전체 하루
+const ALL = 400, EACH = ALL; // 하루에 쓸 수 있는 횟수. 한 사람 제한은 없앴다(다시 두려면 EACH에 숫자를 적는다). 전체 400번은 요금이 끝없이 나가지 않게 막는 선이다
 const db = createClient(env("SUPABASE_URL"), env("SUPABASE_SERVICE_ROLE_KEY"), { auth: { persistSession: false } });
 
 const okOrigin = (o: string) => o === "https://leekrheon.github.io" || /^https:\/\/horary[a-z0-9-]*\.vercel\.app$/.test(o);
