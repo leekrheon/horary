@@ -922,7 +922,7 @@ when: 3문장. (주어진 때 앞뒤로 달라지는 것 / 그 전에 끝낼 것
 do1: 4문장. (오늘 할 일 / 시작하는 요령 / 주어진 때에 할 일 / 말아야 할 일. 급한 일은 오늘과 내일로)
 do2: 4문장. (그대로 보내거나 물어볼 말을 작은따옴표로 / 그 말이 통하는 까닭 / 안 되면 바꿔 볼 방법 / 이름을 넣은 마지막 한마디)
 me_t, it_t, why_t, when_t, do_t: 바로 앞 본문에서 가장 찌르는 말을 뽑은 소제목. 9~20자. 날짜만 쓰거나 본문에 없는 이야기를 꺼내지 않는다. 절반은 "~요", "~죠"로 끝낸다.
-good: 바라는 쪽으로 풀릴 때 눈앞에 보일 장면. 25자 안, "~요". stop: 이제 그만 붙들어도 된다고 알려 주는 장면. 25자 안, "~요". 둘 다 시키는 말("~하세요", "~마세요", "안 돼요")이 아니라 벌어지는 일이다.
+good: 바라는 쪽으로 풀릴 때 눈앞에 보일 장면. 25자 안, "~요". stop: 바라는 대로 안 풀리고 있다는 걸 알려 주는 장면. 25자 안, "~요". 예: "세 번 물어도 날짜 말이 없어요", "고칠수록 처음 하려던 게 흐려져요". 둘 다 시키는 말("~하세요", "~마세요", "안 돼요")이 아니라 벌어지는 일이다.
 bold: me, it, why1, why2, when, do1, do2에서 가장 중요한 구절을 하나씩, 8~20자로, 글자 하나 바꾸지 않고 옮겨 " / "로 잇는다.
 
 본보기 (말투와 짜임만 배운다. 낱말, 장면, 소제목은 가져오지 않는다. 질문 "민지한테 먼저 사과할까?", 답말 "사과해")
@@ -946,8 +946,8 @@ bold 그날 한 말을 처음부터 되감아요 / 끊은 게 아니라 멋쩍�
 const KEYS=['read','word','one','me','me_t','it','it_t','why1','why2','why_t','when','when_t','do1','do2','do_t','good','stop','bold'];
 const join=v=>{if(typeof v?.me_t!=='string')return v;const c=s=>String(s??'').replace(/\s*\n+\s*/g,' ').replace(/질문자(의|는|가|님)?/g,(_,x)=>'당신'+(x==='는'?'은':x==='가'?'이':x==='님'?'':x||'')).trim(),bare=s=>s.replace(/\*\*/g,''),
  /* 굵은 글씨: AI가 따로 적은 구절을 본문에서 찾아 문단마다 하나만 표시한다 */
- bs=c(v.bold).split(/\s*\/\s*/).map(x=>bare(x).replace(/^["'“‘]+|["'”’.,]+$/g,'').trim()).filter(x=>x.length>=5&&x.length<=34),
- mark=s=>{s=c(s);if(/\*\*.+?\*\*/.test(s))return s;s=bare(s);const b=bs.find(x=>s.includes(x));return b?s.replace(b,()=>`**${b}**`):s},
+ bs=c(v.bold).split(/\s*\/\s*/).map(x=>bare(x).replace(/^["'“‘]+|["'”’.,]+$/g,'').trim()).filter(x=>x.length>=5&&x.length<=34&&!/['‘’"“”]/.test(x)),
+ mark=s=>{s=c(s).replace(/\*\*(.+?)\*\*/g,(m,x)=>x.length>34||/['‘’"“”]/.test(x)?x:m);if(/\*\*.+?\*\*/.test(s))return s;s=bare(s);const b=bs.find(x=>s.includes(x));return b?s.replace(b,()=>`**${b}**`):s},
  g=(t,...p)=>[bare(c(t)),...p.map(mark)].filter(Boolean).join('\n');return{word:c(v.word),one:bare(c(v.one)),me:g(v.me_t,v.me),it:g(v.it_t,v.it),why:g(v.why_t,v.why1,v.why2),when:g(v.when_t,v.when),do:g(v.do_t,v.do1,v.do2),good:bare(c(v.good)),stop:bare(c(v.stop))}};
 /* 맨 위 헤드라인과 신호가 제 몫을 하는지 본다. 아니면 앱이 준비된 문장을 쓴다 */
 const okOne=t=>t.length>=6&&t.length<=30&&/요$/.test(t)&&!/예측|상황|걱정|필요|중요|가능성|봐야|하세요|보세요|해야|두고\s*보|모르겠|알\s*수\s*없|\d+월/.test(t),okSig=t=>t.length>=6&&t.length<=45&&/요$/.test(t)&&!/(하세요|보세요|마세요|피하세요|주세요|안\s*돼요|좋아요|중요해요|필요해요|해야\s*(해|돼)요)$/.test(t);
@@ -1010,6 +1010,12 @@ const brief=(q,k,f)=>{const p=who(q,k),P=[0,1,6].includes(k)||['family','lend'].
  L.push(`흐름: ${TIE[f.how]}`);
  if(p)L.push('',`이런 질문을 하는 사람은 보통 ${p.who}. 질문과 맞을 때만 쓸 재료: ${p.see}. 꺼내지 말 것: ${p.no}.`);
  if(TIP[p?.id])L.push(`실제로 도움이 되는 내용(질문에 맞는 두세 개를 골라 구체적으로): ${TIP[p.id]}`);
+ L.push('',`쓰면서 다시 볼 것
+- 모든 문장 끝은 "~요"나 "~죠". "~니다"는 한 번도 쓰지 않는다.
+- "상황", "가능성", "시기", "준비 기간", "차분히", "꼼꼼히" 대신 눈에 보이는 물건과 행동을 쓴다. 예: "상황을 살피세요"가 아니라 "공지 날짜부터 적어 두세요".
+- one은 "~할 가능성이 커요"가 아니라 "~하는 쪽이에요", "~해요", "~해도 돼요", "이번엔 ~해요"로 ${f.yes?'된다고':'이번엔 아니라고'} 말한다.
+- good은 바라는 쪽으로 가고 있다는 장면, stop은 안 풀리고 있다는 장면. 서로 반대다.
+- bold의 일곱 구절은 본문에 쓴 그대로 옮긴다. 문장 전체나 따옴표 안의 말은 고르지 않는다.`);
  return L.join('\n')};
 return{uni,kind,who,hit,brief,join,okOne,okSig,KEYS,RULE,NAME}})();
 const HEAD='precision highp float;\nuniform vec2 uR;uniform float uT,uGn;\nfloat h1(vec2 p){p=fract(p*vec2(.1031,.1030));p+=dot(p,p.yx+33.33);return fract((p.x+p.y)*p.x);}\nfloat h3(vec3 p){p=fract(p*.1031);p+=dot(p,p.zyx+31.32);return fract((p.x+p.y)*p.z);}\nfloat ns(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);return mix(mix(mix(h3(i),h3(i+vec3(1,0,0)),f.x),mix(h3(i+vec3(0,1,0)),h3(i+vec3(1,1,0)),f.x),f.y),mix(mix(h3(i+vec3(0,0,1)),h3(i+vec3(1,0,1)),f.x),mix(h3(i+vec3(0,1,1)),h3(i+vec3(1,1,1)),f.x),f.y),f.z);}\nfloat fb(vec3 p){float a=.5,s=0.;for(int i=0;i<5;i++){s+=a*ns(p);p=p*2.03+7.1;a*=.5;}return s;}\n#define st smoothstep\nvec3 sv(float l){return vec3(l*.985,l*.992,l*1.004);}\nfloat rA(float f){float l=.1098;l=mix(l,.33,st(.04,.30,f));l=mix(l,.93,st(.26,.50,f));l=mix(l,.50,st(.50,.70,f));l=mix(l,.99,st(.76,1.04,f));return l;}\nfloat gn(float l){vec2 c=floor(gl_FragCoord.xy/uGn);float n=(h1(c)+h1(c+vec2(1,0))+h1(c+vec2(0,1))+h1(c+vec2(1,1)))*.25-.5;return n*mix(.045,.185,st(.10,.62,l));}\n';
