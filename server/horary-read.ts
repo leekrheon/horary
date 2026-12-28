@@ -30,8 +30,12 @@ async function set(key: string) {
   throw new Bad("no-" + key);
 }
 // 답에 맞는 지시(yes, no)만 골라 붙인다
-const getRule = async (b: any) => { const k = topic(b), g = PE.guide(b.q.replace(/[\u0000-\u001f"“”]/g, " ").trim(), k, b.yes); return (await Promise.all([set("rule"), set(b.yes ? "yes" : "no"), g ?? set("topic" + k)])).join("\n\n"); };
-const KEYS = ["one", "me", "it", "why", "when", "do", "say", "good", "stop"];
+const getRule = async (b: any) => { const k = topic(b), g = PE.guide(b.q.replace(/[\u0000-\u001f"“”]/g, " ").trim(), k, b.yes); return (await Promise.all([set("rule"), set(b.yes ? "yes" : "no"), g ?? set("topic" + k)])).concat(WORD(b.yes)).join("\n\n"); };
+// word: 달 위에 크게 뜨는 한마디. 비어 있어도 해설은 보낸다(앱이 제 표에서 고른다)
+const WORD = (y: boolean) => "word 달 위에 크게 뜨는 한마디. 질문의 서술어를 받아 " + (y
+  ? '그렇다고 바로 답한다. 해도 되는지 물으면 해 보라는 말, 일어날지 물으면 일어난다는 말. 예: 온다, 붙는다, 고백해, 사도 돼, 다시 만난다.'
+  : '이번은 아니라고 부드럽게 답한다. 해도 되는지 물으면 미루거나 달리 할 말, 일어날지 물으면 아직이라는 말. 예: 아직 안 와, 다음 시험, 아껴 둬, 더 둘러봐, 아직 멀다.') + " 띄어쓰기까지 2~6자, 반말, 문장부호 없이. one과 뜻이 같아야 한다.";
+const KEYS = ["word", "one", "me", "it", "why", "when", "do", "say", "good", "stop"];
 const SCHEMA = { type: "object", additionalProperties: false, required: KEYS, properties: Object.fromEntries(KEYS.map((k) => [k, { type: "string" }])) };
 
 const BLOCK = /자살|자해|죽고\s*싶|죽어\s*버리|사라지고\s*싶|암에|암일|수술|병에\s*걸|질병|죽을까|죽일|죽여|사망|소송|재판|로또|복권|토토|비트코인|주식|코인/;
@@ -74,7 +78,7 @@ async function ask(input: string, b: any) {
     if (a.status === 200) {
             const t = (a.j.output ?? []).flatMap((o: any) => o.content ?? []).filter((c: any) => c.type === "output_text").map((c: any) => c.text).join("");
       let v; try { v = JSON.parse(t); } catch { throw new Bad(`${m} cut:${a.j?.incomplete_details?.reason ?? "text"}`); }
-      if (!KEYS.every((k) => typeof v[k] === "string" && v[k].trim())) throw new Bad(`${m} empty`);
+      if (!KEYS.every((k) => typeof v[k] === "string" && (k === "word" || v[k].trim()))) throw new Bad(`${m} empty`);
       return { v, note: `${a.j.model ?? m} in=${a.j.usage?.input_tokens} out=${a.j.usage?.output_tokens} think=${a.j.usage?.output_tokens_details?.reasoning_tokens ?? 0}` };
     }
     last = `${m} ${a.status} ${a.code}`; plain = false; miss.set(m, Date.now() + 3e5);
