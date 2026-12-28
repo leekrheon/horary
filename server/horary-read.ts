@@ -31,7 +31,7 @@ async function set(key: string) {
 }
 const getRule = () => set("rule2").catch(() => PE.RULE);
 // read는 쓰기 전에 질문을 짚어 보는 메모라 앱으로 보내지 않는다. word는 비어 있어도 된다(앱이 제 표에서 고른다)
-const KEYS = ["read", "word", "one", "me", "it", "why", "when", "do", "good", "stop"];
+const KEYS = PE.KEYS;
 const SCHEMA = { type: "object", additionalProperties: false, required: KEYS, properties: Object.fromEntries(KEYS.map((k) => [k, { type: "string" }])) };
 
 const BLOCK = /자살|자해|죽고\s*싶|죽어\s*버리|사라지고\s*싶|암에|암일|수술|병에\s*걸|질병|죽을까|죽일|죽여|사망|소송|재판|로또|복권|토토|비트코인|주식|코인/;
@@ -79,11 +79,11 @@ async function ask(input: string, b: any) {
     if (a.status === 400 && /reasoning|temperature/i.test(a.param)) { plain = !plain; a = await call(url, key, m, input, b); }
     if (a.status === 200) {
             const t = (a.j.output ?? []).flatMap((o: any) => o.content ?? []).filter((c: any) => c.type === "output_text").map((c: any) => c.text).join("");
-      let v; try { v = JSON.parse(t); } catch { throw new Bad(`${m} cut:${a.j?.incomplete_details?.reason ?? "text"}`); }
+      let v: any; try { v = JSON.parse(t); } catch { throw new Bad(`${m} cut:${a.j?.incomplete_details?.reason ?? "text"}`); }
       if (!KEYS.every((k) => typeof v[k] === "string" && (k === "word" || k === "read" || v[k].trim()))) throw new Bad(`${m} empty`);
-      delete v.read;
+      v = PE.join(v);
       // 소제목과 굵은 글씨를 모르는 예전 앱이 열려 있으면 본문만 준다
-      if (b.f !== 2) for (const k of KEYS) if (typeof v[k] === "string") { const l = v[k].split(/\s*\n\s*/).filter(Boolean); if (l.length > 1 && l[0].length <= 34) l.shift(); v[k] = l.join(" ").replace(/\*\*/g, ""); }
+      if (b.f !== 2) for (const k of Object.keys(v)) if (typeof v[k] === "string") { const l = v[k].split(/\s*\n\s*/).filter(Boolean); if (l.length > 1 && l[0].length <= 34) l.shift(); v[k] = l.join(" ").replace(/\*\*/g, ""); }
       return { v, note: `${a.j.model ?? m} in=${a.j.usage?.input_tokens} out=${a.j.usage?.output_tokens} think=${a.j.usage?.output_tokens_details?.reasoning_tokens ?? 0} won=${won(m, a.j.usage)}` };
     }
     last = `${m} ${a.status} ${a.code}`; plain = false; miss.set(m, Date.now() + 3e5);
