@@ -47,9 +47,9 @@ function message(b: any): string | null {
   if (!Array.isArray(b.me) || !num(b.me[0], 4) || !num(b.me[1], 12)) return null;
   if (b.it !== null && (!Array.isArray(b.it) || !num(b.it[0], 4) || !num(b.it[1], 12))) return null;
   // 새 앱만 보내는 것. 예전 앱이 열려 있으면 없을 수 있다
-  const p = Array.isArray(b.p) && num(b.p[0], 7) && num(b.p[1], 7) ? b.p : null, via = num(b.via, 7) ? b.via : null;
+  const p = Array.isArray(b.p) && num(b.p[0], 7) && num(b.p[1], 7) ? b.p : null;
   const w = typeof b.w === "string" && /^[가-힣][가-힣 ]{0,7}$/.test(b.w) ? b.w : b.yes ? "그렇다" : "이번은 아니다";
-  return PE.brief(q, topic(b), { yes: b.yes, how: b.how, today: b.today, when: b.when, me: b.me, it: b.it, p, via, w });
+  return PE.brief(q, topic(b), { yes: b.yes, how: b.how, today: b.today, when: b.when, me: b.me, it: b.it, p, w });
 }
 let plain = false;
 const miss = new Map<string, number>(); // 배포가 없던 모델은 5분 동안 건너뛴다
