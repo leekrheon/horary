@@ -1253,7 +1253,7 @@ const words=()=>{const q=qe.value.trim(),p=ped()?.id;
  const m=WD.find(x=>x[0].test(q));if(m)return[m[1],m[2]];if(WP[p])return WP[p];
  if(/(해도|아도|어도|여도|가도|봐도|[가-힣]도)\s*(될|되|괜찮)/.test(q))return['해도 돼','미뤄 봐'];if(/수\s*있/.test(q))return['할 수 있어','아직 일러'];if(/(일까|걸까|건가|인가)\s*\??$/.test(q))return['그렇다','아직 몰라'];return[saying(q)||'된다','아직']},
  /* AI가 해설과 함께 써 온 한마디. 꼴이 어긋나거나 판정과 반대로 읽히면 버리고 위의 표를 쓴다 */
- okWord=(t,y)=>{t=typeof t==='string'?t.replace(/["'‘’“”.!?~…]/g,'').replace(/\s+/g,' ').trim():'';const soft=/아직|다음|나중|이번엔|안\s|못|않|말아|말자|멈|미뤄|참아|기다|더\s/;return/^[가-힣][가-힣 ]{0,6}[가-힣]$/.test(t)&&!/실패|떨어|끝났|망/.test(t)&&(y?!soft.test(t):t!==words()[0]&&(!/(다|돼)$/.test(t)||/엇갈|비켜|멀|어렵/.test(t))||soft.test(t))?t:''},
+ okWord=(t,y)=>{t=typeof t==='string'?t.replace(/["'‘’“”.!?~…]/g,'').replace(/\s+/g,' ').trim():'';const soft=/아직|다음|나중|이번엔|안\s|못|않|말아|말자|멈|미뤄|참아|기다|더\s/;return/^[가-힣][가-힣 ]{0,6}[가-힣]$/.test(t)&&!/^(이번에?\s*)?(말고\s*)?(된다|돼|될 거야|다음에?|아직|안 돼)$/.test(t)&&!/실패|떨어|끝났|망/.test(t)&&(y?!soft.test(t):t!==words()[0]&&(!/(다|돼)$/.test(t)||/엇갈|비켜|멀|어렵/.test(t))||soft.test(t))?t:''},
  word=()=>A.w?.r===A.r?A.w.t:words()[A.r.yes?0:1];
 const LOVE=/사귀|사귈|사귄|연애|결혼|재회|헤어|남친|여친|남자친구|여자친구|전남|전여|썸|고백|짝사랑|소개팅|애인|이혼/;
 function topicOf(v){const h=k=>k.re.test(v),[a,b,c,d,e,f,g,p]=KD;if(h(p))return p;if(LOVE.test(v))return h(b)?b:a;if(h(e))return e;if(h(g)&&PE.hit(v,'family'))return ETC;if(h(g)&&!/붙|합격|시험/.test(v))return g;if(h(f)||/중간고사|기말|학점|성적/.test(v)||PE.hit(v,'uni','grad','high','gov','cert','school','away'))return f;if(h(c))return c;if(h(b))return b;if(PE.hit(v,'buyhome'))return e;if(PE.hit(v,'deal','shop','stage'))return c;if(PE.hit(v,'buy','sell'))return d;return[g,d,a].find(h)||ETC}
