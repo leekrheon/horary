@@ -60,6 +60,8 @@ const PRICE: Record<string, [number, number]> = { "gpt-4.1-mini": [0.4, 1.6], "g
 const won = (m: string, u: any) => { const p = PRICE[m]; return p ? (((u?.input_tokens ?? 0) * p[0] + (u?.output_tokens ?? 0) * p[1]) / 1e6 * WON).toFixed(1) : "?"; };
 let plain = false;
 const miss = new Map<string, number>(); // 배포가 없던 모델은 5분 동안 건너뛴다
+// 자동 검열에 걸렸을 때 어떤 항목인지만 남긴다. 질문이나 글은 남기지 않는다
+const why = (j: any) => (j?.content_filters ?? []).flatMap((x: any) => Object.entries(x?.content_filter_results ?? {}).filter(([, v]: any) => v?.filtered || v?.detected).map(([k, v]: any) => `${k}:${v?.severity ?? "detected"}`)).join(",").slice(0, 80);
 type Job = { rule: string; schema: unknown; max: number; ms: number };
 async function call(url: string, key: string, model: string, input: string, job: Job, think = !plain) {
   const r = await fetch(url, {
@@ -85,7 +87,7 @@ async function run(input: string, job: Job) {
     if (a.status === 400 && /reasoning|temperature/i.test(a.param)) { plain = !plain; a = await call(url, key, m, input, job); }
     if (a.status === 200) {
             const t = (a.j.output ?? []).flatMap((o: any) => o.content ?? []).filter((c: any) => c.type === "output_text").map((c: any) => c.text).join("");
-      let v: any; try { v = JSON.parse(t); } catch { throw new Bad(`${m} cut:${a.j?.incomplete_details?.reason ?? "text"}`); }
+      let v: any; try { v = JSON.parse(t); } catch { throw new Bad(`cut:${a.j?.incomplete_details?.reason ?? "text"} ${why(a.j)}`); }
       return { v, m, u: a.j.usage, name: a.j.model ?? m };
     }
     last = `${m} ${a.status} ${a.code}`; plain = false; miss.set(m, Date.now() + 3e5);
@@ -100,7 +102,7 @@ async function ask(b: any) {
   const c = clean(b.c, 120), q = clean(b.q, 60);
   const f = { yes: b.yes, today: b.today, when: b.when, w: typeof b.w === "string" && /^[가-힣][가-힣 ]{0,7}$/.test(b.w) ? b.w : b.yes ? "그렇다" : "이번은 아니다" };
   let bad = "";
-  const r = await run(PE.askCtx(q, c, f), { rule: PE.READ, schema: RSCHEMA, max: 1200, ms: 10500 }).catch((e) => { bad = String(e?.message ?? e).slice(0, 60); return null; }), s = PE.ctx(r?.v);
+  const r = await run(PE.askCtx(q, c, f), { rule: PE.READ, schema: RSCHEMA, max: 1200, ms: 10500 }).catch((e) => { bad = String(e?.message ?? e).slice(0, 120); return null; }), s = PE.ctx(r?.v);
   const w = await run(message(b, s)!, { rule: await getRule(), schema: SCHEMA, max: 2000, ms: 16000 });
   let v = w.v;
   if (!KEYS.every((k) => typeof v[k] === "string" && (k === "word" || /^(clue|knot|root|key)$/.test(k) || v[k].trim()))) throw new Bad(`${w.m} empty`);
