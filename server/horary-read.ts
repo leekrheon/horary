@@ -114,7 +114,7 @@ async function ask(b: any) {
   // 3) 다 쓴 글을 규칙으로 살펴보고, 걸리면 한 번만 고쳐 쓴다. 앱이 27초까지만 기다리므로 남은 시간이 있을 때만. 고친 글이 더 낫지 않으면 처음 글을 쓴다
   const look = { ...f, c, own: PE.own(q, topic(b), b.yes) }, l0 = PE.flaws(v, q, look, s), left = 25000 - (Date.now() - t0);
   let fix: any = null, l1 = l0.length;
-  if (l0.length && left > 8000) {
+  if (l0.length > (own ? 1 : 0) && left > 8000) { // 밑글을 지킨 글은 남은 흠이 작아서, 두 군데 넘게 걸릴 때만 고친다
     fix = await run(PE.again(msg, v, l0), { rule: await getRule(), schema: SCHEMA, max: 2000, ms: left }).catch(() => null);
     if (fix && full(fix.v)) { fix.v = PE.lock(fix.v, q, topic(b), f); const n = PE.flaws(fix.v, q, look, s).length; if (n < l0.length) { v = fix.v; l1 = n; } }
   }

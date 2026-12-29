@@ -1127,11 +1127,18 @@ ${p?`- me, it, why1, do1은 밑글 문장을 그대로 옮긴다. 소제목은 �
 - one은 ${f.yes?'된다고':'이번엔 아니라고'} 또렷이 말한다. "가능성이 커요"와 "~해야 해요"는 쓰지 않는다. 답말을 문장에 억지로 끼우지 않는다.
 - good은 바라는 쪽으로 가고 있다는 장면, stop은 안 풀리고 있다는 장면. 서로 반대다.`);
  return O.join('\n')};
+/* '언제쯤' 칸. 가벼운 AI가 가장 자주 헛디디는 곳이라, 밑글이 맞는 질문은 때와 질문의 종류로 문장을 정한다. [소제목, 본문] */
+const whenOwn=(q,k,f)=>{const p=who(q,k),d=soon(q),t=at(f).replace(/쯤 이후$/,' 이후에'),y=f.yes;if(['lost','petlost'].includes(p.id))return null;
+ if(d&&p.id==='meet')return y?['끝나기 전 오 분을 보세요','시작보다 끝나기 전 오 분을 보세요. 누군가 먼저 다음 날짜를 꺼내면 잘 풀린 거예요.']:['끝나기 전 오 분을 보세요','시작보다 끝나기 전 오 분을 보세요. 남은 이야기를 누가 맡을지만 정해져도, 그날 몫은 한 거예요.'];
+ if(d)return y?[`${d[0]} 안에 낌새가 보여요`,`${d[0]} 안에 움직임이 보이기 쉬워요. 시계를 볼 때마다 확인하기보다 아래 신호 하나만 기다리세요.`]:[`${d[0]}만 놓고 정하지는 마세요`,`${d[0]} 안에 다 정해지지 않아도 이상하지 않아요. ${d[1]} 아래 신호를 다시 살펴보면 훨씬 또렷해요.`];
+ if(kind(q)==='do')return y?[`${t} 움직여 보세요`,`${t} 움직여 보세요. 그 전에라도 아래 풀리는 신호가 먼저 보이면 하루이틀 당겨도 돼요.`]:['지금 말고 한 번 더 보고 정해요',`${t} 다시 생각해 보세요. 그때도 하고 싶으면, 지금보다 가볍게 시작할 수 있어요.`];
+ return y?[`${t} 한 번 살펴보세요`,`${t} 한 번 살펴보세요. 결과가 나오는 날이라는 뜻은 아니고, 아래 풀리는 신호가 보이는지 보기 좋은 때예요.`]:[`${t} 다시 살펴보세요`,`${t} 다시 살펴보세요. 그때까지 소식만 기다리기보다, 아래 할 일 하나를 끝내 두면 보이는 게 달라져요.`]};
 /* 사람이 써 둔 문장을 AI가 괜히 바꿔 흐려 놓지 않게 되돌린다. 질문에 나온 이름처럼 밑글에 없는 말을 넣어 준 칸만 AI 글을 남긴다 */
 const lock=(v,q,k,f)=>{if(!ready(q,k))return v;const p=who(q,k),x=f.yes?p.y:p.n,own=JSON.stringify([p.me,x]),skip=/^(이번|오늘|내일|이따|올해|다음|그|이|저|내|나|우리|사람|먼저|다시|정말|진짜|혹시|잘|언제|아직|달|주|안|곧)$/,
  names=(q.match(/[가-힣A-Za-z0-9]+/g)||[]).slice(0,-1).map(w=>w.replace(/(?<=..)(이랑|한테|에게|하고|에서|으로|이가|이는|랑|을|를|은|는|이|가|에|도|로|의|과|와)$/,'')).filter(w=>w.length>1&&!skip.test(w)&&!own.includes(w)&&!(!p.all&&p.re.test(w))&&!FIT[p.id]?.test(w)&&!/(적으로|하게|도|면)$/.test(w)),
  pick=(a,b)=>typeof a==='string'&&names.some(n=>a.includes(n))?a:b;
- return{...v,one:okOne(x.one)?pick(v.one,x.one):v.one,me:pick(v.me,p.me),it:pick(v.it,x.it),why1:pick(v.why1,x.why),do1:pick(v.do1,x.act.join(' ')),do2:typeof v.do2==='string'&&v.do2.includes(x.say.replace(/[.?!]$/,''))?v.do2:`'${x.say}' 이 한마디면 충분해요.`,good:x.good,stop:x.stop}};
+ const wn=whenOwn(q,k,f);if(wn)v={...v,when_t:wn[0],when:wn[1]};
+ return{...v,one:okOne(x.one)?pick(v.one,x.one):v.one,me:pick(v.me,p.me),it:pick(v.it,x.it),why1:pick(v.why1,x.why),do1:pick(v.do1,x.act.join(' ')),do2:typeof v.do2==='string'&&v.do2.includes(x.say.replace(/[.?!]$/,''))&&!v.do2.match(TRITE)?v.do2:`'${x.say}' 이 한마디면 충분해요.`,good:x.good,stop:x.stop}};
 /* 사람이 써 둔 글에 든 말은 검사에서 봐준다 */
 const own=(q,k,y)=>{if(!ready(q,k))return'';const p=who(q,k),x=y?p.y:p.n;return[p.me,x.one,x.it,x.why,x.act.join(' '),x.say,x.good,x.stop].join(' ')};
 /* 다 쓴 글에서 읽는 사람이 실망할 곳을 찾는다. 하나라도 있으면 서버가 그 목록을 붙여 한 번 다시 쓰게 한다 */
