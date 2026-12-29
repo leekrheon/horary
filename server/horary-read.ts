@@ -108,15 +108,15 @@ async function ask(b: any) {
   const r = own ? null : await run(PE.askCtx(q, c, f), { rule: PE.READ, schema: RSCHEMA, max: 1200, ms: 10500 }).catch((e) => { bad = String(e?.message ?? e).slice(0, 120); return null; }), s = PE.ctx(r?.v);
   const msg = message(b, s)!;
   const w = await run(msg, { rule: await getRule(), schema: SCHEMA, max: 2000, ms: 16000 });
-  let v = w.v;
+  let v = PE.lock(w.v, q, topic(b), f);
   const full = (x: any) => KEYS.every((k) => typeof x?.[k] === "string" && (k === "word" || /^(clue|knot|root|key|map)$/.test(k) || x[k].trim()));
   if (!full(v)) throw new Bad(`${w.m} empty`);
   // 3) 다 쓴 글을 규칙으로 살펴보고, 걸리면 한 번만 고쳐 쓴다. 앱이 27초까지만 기다리므로 남은 시간이 있을 때만. 고친 글이 더 낫지 않으면 처음 글을 쓴다
-  const look = { ...f, c }, l0 = PE.flaws(v, q, look, s), left = 25000 - (Date.now() - t0);
+  const look = { ...f, c, own: PE.own(q, topic(b), b.yes) }, l0 = PE.flaws(v, q, look, s), left = 25000 - (Date.now() - t0);
   let fix: any = null, l1 = l0.length;
   if (l0.length && left > 8000) {
     fix = await run(PE.again(msg, v, l0), { rule: await getRule(), schema: SCHEMA, max: 2000, ms: left }).catch(() => null);
-    if (fix && full(fix.v)) { const n = PE.flaws(fix.v, q, look, s).length; if (n < l0.length) { v = fix.v; l1 = n; } }
+    if (fix && full(fix.v)) { fix.v = PE.lock(fix.v, q, topic(b), f); const n = PE.flaws(fix.v, q, look, s).length; if (n < l0.length) { v = fix.v; l1 = n; } }
   }
   v = PE.join(v);
   // 소제목을 모르는 예전 앱이 열려 있으면 본문만 준다
