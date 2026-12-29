@@ -30,7 +30,7 @@ async function set(key: string) {
   throw new Bad("no-" + key);
 }
 const getRule = () => set("rule2").catch(() => PE.RULE);
-// clue, knot, root, key는 쓰기 전에 질문을 짚어 보는 메모라 앱으로 보내지 않는다. word는 비어 있어도 된다(앱이 제 표에서 고른다)
+// clue, knot, root, key, map은 쓰기 전에 질문을 짚어 보는 메모라 앱으로 보내지 않는다. word는 비어 있어도 된다(앱이 제 표에서 고른다)
 const KEYS = PE.KEYS;
 const SCHEMA = { type: "object", additionalProperties: false, required: KEYS, properties: Object.fromEntries(KEYS.map((k) => [k, { type: "string" }])) };
 
@@ -99,19 +99,29 @@ async function run(input: string, job: Job) {
 
 // 1) 질문의 맥락을 먼저 읽고 2) 그 맥락으로 해설을 쓴다. 맥락 읽기가 실패하면 낱말로 짐작한 자료로 쓴다
 async function ask(b: any) {
+  const t0 = Date.now();
   const c = clean(b.c, 120), q = clean(b.q, 60);
   const f = { yes: b.yes, today: b.today, when: b.when, w: typeof b.w === "string" && /^[가-힣][가-힣 ]{0,7}$/.test(b.w) ? b.w : b.yes ? "그렇다" : "이번은 아니다" };
   let bad = "";
   const r = await run(PE.askCtx(q, c, f), { rule: PE.READ, schema: RSCHEMA, max: 1200, ms: 10500 }).catch((e) => { bad = String(e?.message ?? e).slice(0, 120); return null; }), s = PE.ctx(r?.v);
-  const w = await run(message(b, s)!, { rule: await getRule(), schema: SCHEMA, max: 2000, ms: 16000 });
+  const msg = message(b, s)!;
+  const w = await run(msg, { rule: await getRule(), schema: SCHEMA, max: 2000, ms: 16000 });
   let v = w.v;
-  if (!KEYS.every((k) => typeof v[k] === "string" && (k === "word" || /^(clue|knot|root|key)$/.test(k) || v[k].trim()))) throw new Bad(`${w.m} empty`);
+  const full = (x: any) => KEYS.every((k) => typeof x?.[k] === "string" && (k === "word" || /^(clue|knot|root|key|map)$/.test(k) || x[k].trim()));
+  if (!full(v)) throw new Bad(`${w.m} empty`);
+  // 3) 다 쓴 글을 규칙으로 살펴보고, 걸리면 한 번만 고쳐 쓴다. 앱이 27초까지만 기다리므로 남은 시간이 있을 때만. 고친 글이 더 낫지 않으면 처음 글을 쓴다
+  const look = { ...f, c }, l0 = PE.flaws(v, q, look, s), left = 25000 - (Date.now() - t0);
+  let fix: any = null, l1 = l0.length;
+  if (l0.length && left > 8000) {
+    fix = await run(PE.again(msg, v, l0), { rule: await getRule(), schema: SCHEMA, max: 2000, ms: left }).catch(() => null);
+    if (fix && full(fix.v)) { const n = PE.flaws(fix.v, q, look, s).length; if (n < l0.length) { v = fix.v; l1 = n; } }
+  }
   v = PE.join(v);
   // 소제목을 모르는 예전 앱이 열려 있으면 본문만 준다
   if (b.f !== 2) for (const k of Object.keys(v)) if (typeof v[k] === "string") { const l = v[k].split(/\s*\n\s*/).filter(Boolean); if (l.length > 1 && l[0].length <= 34) l.shift(); v[k] = l.join(" ").replace(/\*\*/g, ""); }
   if (s?.other) v.other = s.other;
-  const cost = (r ? +won(r.m, r.u) || 0 : 0) + (+won(w.m, w.u) || 0);
-  return { v, note: `${w.name} in=${w.u?.input_tokens} out=${w.u?.output_tokens} ctx=${s ? "ok" : `fail(${bad || "shape"})`} won=${cost.toFixed(1)}` };
+  const cost = (r ? +won(r.m, r.u) || 0 : 0) + (+won(w.m, w.u) || 0) + (fix ? +won(fix.m, fix.u) || 0 : 0);
+  return { v, note: `${w.name} in=${w.u?.input_tokens} out=${w.u?.output_tokens} ctx=${s ? "ok" : `fail(${bad || "shape"})`} won=${cost.toFixed(1)} flaws=${l0.length}>${l1}` };
 }
 
 Deno.serve(async (req) => {
