@@ -58,7 +58,7 @@ function message(b: any, s: any = null): string | null {
 // 한 번에 드는 돈(원)을 기록에 남긴다. 목표는 9원 안쪽. 값은 100만 토큰당 달러(입력, 출력), 2026년 12월 기준
 const PRICE: Record<string, [number, number]> = { "gpt-4.1-mini": [0.4, 1.6], "gpt-5.4-mini": [0.75, 4.5], "gpt-4.1": [2, 8] }, WON = 1334;
 const won = (m: string, u: any) => { const p = PRICE[m]; return p ? (((u?.input_tokens ?? 0) * p[0] + (u?.output_tokens ?? 0) * p[1]) / 1e6 * WON).toFixed(1) : "?"; };
-let plain = false;
+let plain = false, skipped = ""; // 마지막으로 건너뛴 모델과 까닭
 const miss = new Map<string, number>(); // 배포가 없던 모델은 5분 동안 건너뛴다
 // 자동 검열에 걸렸을 때 어떤 항목인지만 남긴다. 질문이나 글은 남기지 않는다
 const why = (j: any) => (j?.content_filters ?? []).flatMap((x: any) => Object.entries(x?.content_filter_results ?? {}).filter(([, v]: any) => v?.filtered || v?.detected).map(([k, v]: any) => `${k}:${v?.severity ?? "detected"}`)).join(",").slice(0, 80);
@@ -90,7 +90,7 @@ async function run(input: string, job: Job) {
       let v: any; try { v = JSON.parse(t); } catch { throw new Bad(`cut:${a.j?.incomplete_details?.reason ?? "text"} ${why(a.j)}`); }
       return { v, m, u: a.j.usage, name: a.j.model ?? m };
     }
-    last = `${m} ${a.status} ${a.code}`; plain = false; miss.set(m, Date.now() + 3e5);
+    last = skipped = `${m} ${a.status} ${a.code}`; plain = false; miss.set(m, Date.now() + 3e5);
     if (a.status === 401 || a.status === 403 || a.status === 429 || a.status >= 500) break; // 이름 문제가 아니면 멈춘다
   }
   plain = false;
@@ -103,7 +103,9 @@ async function ask(b: any) {
   const c = clean(b.c, 120), q = clean(b.q, 60);
   const f = { yes: b.yes, today: b.today, when: b.when, w: typeof b.w === "string" && /^[가-힣][가-힣 ]{0,7}$/.test(b.w) ? b.w : b.yes ? "그렇다" : "이번은 아니다" };
   let bad = "";
-  const r = await run(PE.askCtx(q, c, f), { rule: PE.READ, schema: RSCHEMA, max: 1200, ms: 10500 }).catch((e) => { bad = String(e?.message ?? e).slice(0, 120); return null; }), s = PE.ctx(r?.v);
+  // 사람이 써 둔 글이 맞는 질문이면 맥락 읽기를 건너뛴다. 더 빠르고, 글도 더 낫다
+  const own = PE.ready(q, topic(b));
+  const r = own ? null : await run(PE.askCtx(q, c, f), { rule: PE.READ, schema: RSCHEMA, max: 1200, ms: 10500 }).catch((e) => { bad = String(e?.message ?? e).slice(0, 120); return null; }), s = PE.ctx(r?.v);
   const msg = message(b, s)!;
   const w = await run(msg, { rule: await getRule(), schema: SCHEMA, max: 2000, ms: 16000 });
   let v = w.v;
@@ -121,7 +123,7 @@ async function ask(b: any) {
   if (b.f !== 2) for (const k of Object.keys(v)) if (typeof v[k] === "string") { const l = v[k].split(/\s*\n\s*/).filter(Boolean); if (l.length > 1 && l[0].length <= 34) l.shift(); v[k] = l.join(" ").replace(/\*\*/g, ""); }
   if (s?.other) v.other = s.other;
   const cost = (r ? +won(r.m, r.u) || 0 : 0) + (+won(w.m, w.u) || 0) + (fix ? +won(fix.m, fix.u) || 0 : 0);
-  return { v, note: `${w.name} in=${w.u?.input_tokens} out=${w.u?.output_tokens} ctx=${s ? "ok" : `fail(${bad || "shape"})`} won=${cost.toFixed(1)} flaws=${l0.length}>${l1}` };
+  return { v, note: `${w.name} in=${w.u?.input_tokens} out=${w.u?.output_tokens} ctx=${own ? "own" : s ? "ok" : `fail(${bad || "shape"})`} won=${cost.toFixed(1)} flaws=${l0.length}>${l1} ms=${Date.now() - t0} skip=${skipped}` };
 }
 
 Deno.serve(async (req) => {
