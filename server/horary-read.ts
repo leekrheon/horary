@@ -98,8 +98,10 @@ async function run(input: string, job: Job) {
 // 1) 질문의 맥락을 먼저 읽고 2) 그 맥락으로 해설을 쓴다. 맥락 읽기가 실패하면 낱말로 짐작한 자료로 쓴다
 async function ask(b: any) {
   const c = clean(b.c, 120), q = clean(b.q, 60);
-  const r = await run(`질문: ${q}${c ? `\n사정: ${c}` : ""}`, { rule: PE.READ, schema: RSCHEMA, max: 500, ms: 7000 }).catch(() => null), s = PE.ctx(r?.v);
-  const w = await run(message(b, s)!, { rule: await getRule(), schema: SCHEMA, max: 2000, ms: 18000 });
+  const f = { yes: b.yes, today: b.today, when: b.when, w: typeof b.w === "string" && /^[가-힣][가-힣 ]{0,7}$/.test(b.w) ? b.w : b.yes ? "그렇다" : "이번은 아니다" };
+  let bad = "";
+  const r = await run(PE.askCtx(q, c, f), { rule: PE.READ, schema: RSCHEMA, max: 1200, ms: 10500 }).catch((e) => { bad = String(e?.message ?? e).slice(0, 60); return null; }), s = PE.ctx(r?.v);
+  const w = await run(message(b, s)!, { rule: await getRule(), schema: SCHEMA, max: 2000, ms: 16000 });
   let v = w.v;
   if (!KEYS.every((k) => typeof v[k] === "string" && (k === "word" || /^(clue|knot|root|key)$/.test(k) || v[k].trim()))) throw new Bad(`${w.m} empty`);
   v = PE.join(v);
@@ -107,7 +109,7 @@ async function ask(b: any) {
   if (b.f !== 2) for (const k of Object.keys(v)) if (typeof v[k] === "string") { const l = v[k].split(/\s*\n\s*/).filter(Boolean); if (l.length > 1 && l[0].length <= 34) l.shift(); v[k] = l.join(" ").replace(/\*\*/g, ""); }
   if (s?.other) v.other = s.other;
   const cost = (r ? +won(r.m, r.u) || 0 : 0) + (+won(w.m, w.u) || 0);
-  return { v, note: `${w.name} in=${w.u?.input_tokens} out=${w.u?.output_tokens} ctx=${s ? s.id || "free" : "fail"} won=${cost.toFixed(1)}` };
+  return { v, note: `${w.name} in=${w.u?.input_tokens} out=${w.u?.output_tokens} ctx=${s ? "ok" : `fail(${bad || "shape"})`} won=${cost.toFixed(1)}` };
 }
 
 Deno.serve(async (req) => {
