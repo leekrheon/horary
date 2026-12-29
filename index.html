@@ -117,9 +117,13 @@ h1{font-size:clamp(32px,9.2vw,40px)}h2{font-size:clamp(27px,7.7vw,33px)}.sub{fon
 #pv{position:fixed;inset:0;z-index:9;background:#1c1c1c;overflow-y:auto;overscroll-behavior:contain;outline:0;pointer-events:auto}#pv>div,.pvp{max-width:560px;margin:auto;padding:calc(18px + env(safe-area-inset-top,0px)) 22px calc(48px + env(safe-area-inset-bottom,0px));font-size:15.5px;line-height:1.65;color:rgba(255,255,255,.86)}#pvx{position:sticky;top:calc(12px + env(safe-area-inset-top,0px));display:block;margin-left:auto;min-height:44px;padding:0 18px;border-radius:22px;background:#333;color:#fff;font-size:15px}#pv h1,.pvp h1{font-size:30px;line-height:1.2;margin:14px 0 4px}#pv h2,.pvp h2{font-size:20px;margin:32px 0 8px;color:#fff}#pv p,.pvp p{margin:8px 0}#pv .d,.pvp .d{color:rgba(255,255,255,.6);font-size:14px}#pv ul,.pvp ul{list-style:none;margin:0;padding:0}#pv li,.pvp li{padding:12px 0;border-top:1px solid rgba(255,255,255,.12)}#pv li b,.pvp li b{display:block;color:#fff;font-weight:600}#pv a,.pvp a{color:#fff;text-decoration:underline;text-underline-offset:3px}
 .foot .pvb{display:block;margin-top:6px;min-height:44px;font-size:13px;color:rgba(255,255,255,.62);text-align:left}section.on .foot .pvb{pointer-events:auto}#tail{gap:10px;flex-wrap:wrap}
 .ld :is(#gl,#fx,header,main,footer){opacity:0!important}#gl,#fx,header,main{transition:opacity .5s}
-/* 해설 화면의 글씨는 한 가지 글꼴, 한 가지 굵기. 크기와 밝기로만 나눈다 */
-#aT,#mc h3{font-family:inherit;font-weight:500;letter-spacing:-.025em}#aT{font-size:clamp(25px,7.2vw,31px);line-height:1.32}#mc h3{font-size:20px;line-height:1.4}#one,#mc .kc,#mc li b,#mc .qt,#mc .cp,.sc b{font-weight:500}
-@media(max-height:700px){#aT{font-size:25px}}
+::selection{background:rgba(255,255,255,.3);color:#fff}
+/* 답 글자 뒤로 별이 비치면 획이 깨진 듯 보인다. 글자 뒤만 어둡게 가라앉힌다 */
+#r0{position:relative}#r0::before{content:"";position:absolute;z-index:-1;left:50%;width:100vw;transform:translateX(-50%);bottom:-40px;height:340px;background:linear-gradient(rgba(27,27,27,0),rgba(27,27,27,.9) 34%,rgba(27,27,27,.9) 78%,rgba(27,27,27,0));animation:none!important;pointer-events:none}
+/* 사정 적는 칸 */
+#cx{margin-top:12px}#ctx{height:auto;min-height:50px;font-size:15.5px;font-weight:500}#cxh{margin-top:9px;font-size:13.5px;line-height:1.5;color:var(--soft)}
+/* 해설 화면의 글씨는 한 가지 글꼴, 한 가지 굵기. 원 안의 답과 짝인 맨 위 답 문장만 제목 글꼴을 쓴다. 크기와 밝기로만 나눈다 */
+#mc h3{font-family:inherit;font-weight:500;letter-spacing:-.025em;font-size:20px;line-height:1.4}#one,#mc .kc,#mc li b,#mc .qt,#mc .cp,.sc b{font-weight:500}
 </style></head><body class="ld"><script>/* 첫 하늘과 글꼴이 준비되면 한꺼번에 보여 준다. 늦어도 3.5초 */setTimeout(()=>document.body.classList.remove('ld'),3500)</script>
 <canvas id="gl" aria-hidden="true"></canvas><canvas id="fx" aria-hidden="true"></canvas>
 <header><button class="ib" id="back" aria-label="이전" hidden><svg viewBox="0 0 24 24"><path d="M14.5 5.5L8 12l6.5 6.5"/></svg></button><span id="logo">Horary</span><button class="ib" id="snd" aria-pressed="false" aria-label="소리 켜기"><svg viewBox="0 0 24 24"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z"/><g class="on"><path d="M15.5 9.2a4 4 0 0 1 0 5.6"/><path d="M18 6.7a7.5 7.5 0 0 1 0 10.6"/></g><path class="off" d="M16 9.5l5 5m0-5l-5 5"/></svg></button></header>
@@ -127,6 +131,7 @@ h1{font-size:clamp(32px,9.2vw,40px)}h2{font-size:clamp(27px,7.7vw,33px)}.sub{fon
 <section data-k="intro"><div class="foot"><h1>지금 이 하늘은<br>다시 오지 않으니까</h1><p class="sub">마음에 걸린 그 질문, 지금 별에게 물어보세요</p><button class="pvb">개인정보 처리방침</button></div></section>
 <section data-k="ask"><h2>요즘, 자꾸 생각나는 게<br>있나요?</h2><p class="sub">할까 말까, 올까 안 올까.<br>답이 둘 중 하나라면 무엇이든 괜찮아요</p>
 <textarea id="q" class="field" rows="1" maxlength="60" enterkeyhint="done" aria-label="내 질문" aria-describedby="chk"></textarea><p id="chk" role="status" aria-live="polite"></p>
+<div id="cx" hidden><textarea id="ctx" class="field" rows="1" maxlength="120" enterkeyhint="done" aria-label="지금 사정 (안 적어도 돼요)" aria-describedby="cxh"></textarea><p id="cxh">누구와의 일인지, 어디까지 왔는지 적어 보세요</p></div>
 <div id="tpl" class="rows"></div></section>
 <section data-k="place"><h2>지금 어느 하늘<br>아래에 있나요?</h2>
 <div class="search"><svg viewBox="0 0 24 24"><circle cx="10.8" cy="10.8" r="6.3"/><path d="M15.6 15.6l4.6 4.6"/></svg><input id="fq" class="field" type="search" placeholder="동네 이름 검색" aria-label="동네 이름 검색" autocomplete="off" enterkeyhint="search"></div>
@@ -139,25 +144,25 @@ h1{font-size:clamp(32px,9.2vw,40px)}h2{font-size:clamp(27px,7.7vw,33px)}.sub{fon
 <div class="foot a1"><p class="fine">재미로 보는 전통 점성술이에요</p></div></section>
 </main>
 <div id="veil"></div><div id="read" tabindex="-1" hidden><div id="rb"><div id="r0"><p id="hq"></p><h1 id="aT"></h1><p id="one"></p><svg id="dn" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9.5l6 6 6-6"/></svg></div><div id="mc"></div><p class="fine" id="ai">전통 호라리 점성술의 규칙으로 풀었어요. 재미로 봐 주세요</p><div id="acts"><button id="save">리포트 저장하기</button><button id="share">공유하기</button></div><p class="fine" id="sn" hidden>공유하면 질문과 결과가 30일 동안 링크로 보관돼요. 위치는 담기지 않아요</p><button id="join" hidden>나도 물어보기</button><div id="tail"><button id="again">다른 질문 하기</button><button class="pvb">개인정보 처리방침</button><button id="src">자료 출처</button></div></div></div><div id="rt"></div><div id="pv" role="dialog" aria-modal="true" aria-label="개인정보 처리방침" tabindex="-1" hidden><div><button id="pvx">닫기</button><h1>개인정보 처리방침</h1>
-<p class="d">2026년 12월 27일부터 적용돼요</p>
+<p class="d">2026년 12월 29일부터 적용돼요</p>
 <p>Horary(이하 ‘서비스’)는 회원가입이 없고 이름, 연락처, 생년월일을 묻지 않아요. 답을 만드는 데 꼭 필요한 것만 잠깐 써요.</p>
 <h2>무엇을, 왜 쓰나요</h2>
 <ul>
-<li><b>적은 질문</b><span>질문과 별 계산 결과를 AI에 보내 해설을 써요. 서비스는 이 질문을 따로 저장하지 않아요.</span></li>
+<li><b>적은 질문과 사정</b><span>질문, 함께 적은 사정(안 적어도 돼요), 별 계산 결과를 AI에 보내 해설을 써요. 서비스는 질문과 사정을 따로 저장하지 않아요.</span></li>
 <li><b>위치</b><span>고른 동네나 휴대폰 위치는 기기 안에서 하늘을 계산할 때만 써요. 서버로 보내지 않고 저장하지도 않아요.</span></li>
 <li><b>하루 이용 횟수</b><span>지나친 사용을 막으려고 인터넷 주소(IP)를 되돌릴 수 없는 값으로 바꿔 횟수만 세요. 다음 날이 되면 지워요. 하루 전체 이용 횟수는 누구인지 알 수 없는 숫자로만 남아요.</span></li>
-<li><b>공유한 결과</b><span>‘공유하기’를 눌렀을 때만 질문, 해설, 물어본 시각, 하늘의 방 각도를 보관해요. 동네 이름과 위치 좌표는 담지 않지만, 시각과 각도로 대략의 지역을 짐작할 수는 있어요. 링크를 아는 사람은 누구나 볼 수 있고 30일이 지나면 지워요.</span></li>
+<li><b>공유한 결과</b><span>‘공유하기’를 눌렀을 때만 질문, 해설, 물어본 시각, 하늘의 방 각도를 보관해요. 따로 적은 사정과 동네 이름, 위치 좌표는 담지 않지만, 시각과 각도로 대략의 지역을 짐작할 수는 있어요. 링크를 아는 사람은 누구나 볼 수 있고 30일이 지나면 지워요.</span></li>
 <li><b>기기에 남는 것</b><span>같은 문장이 되풀이되지 않게 이미 본 문장 번호를 내 브라우저에만 저장해요. 쿠키, 광고, 방문 분석 도구는 쓰지 않아요.</span></li>
 </ul>
 <h2>누가 처리를 돕나요</h2>
 <ul>
-<li><b>Microsoft (Azure OpenAI)</b><span>해설 쓰기. 질문과 계산 결과가 암호화된 통신으로 전달되고, 한국 밖의 서버에서 처리될 수 있어요. AI 학습에는 쓰이지 않아요. 악용이 의심되는 내용은 Microsoft가 확인하려고 한동안 보관할 수 있어요.</span></li>
+<li><b>Microsoft (Azure OpenAI)</b><span>해설 쓰기. 질문과 사정, 계산 결과가 암호화된 통신으로 전달되고, 한국 밖의 서버에서 처리될 수 있어요. AI 학습에는 쓰이지 않아요. 악용이 의심되는 내용은 Microsoft가 확인하려고 한동안 보관할 수 있어요.</span></li>
 <li><b>Supabase</b><span>이용 횟수와 공유한 결과 보관. 서울에 있는 서버를 써요.</span></li>
 <li><b>GitHub</b><span>웹페이지 제공. 접속할 때 IP 같은 접속 기록이 GitHub에 남을 수 있어요.</span></li>
 </ul>
 <p>이 밖에는 누구에게도 팔거나 넘기지 않아요. 법에 따른 요구가 있을 때만 예외예요.</p>
 <h2>보내고 싶지 않다면</h2>
-<p>질문에 이름, 전화번호, 건강 상태 같은 민감한 내용은 적지 말아 주세요. 질문이 AI로 전달되는 게 싫다면 이용하지 않을 수 있어요. 만 14세 미만은 이용할 수 없어요.</p>
+<p>질문과 사정에 이름, 전화번호, 건강 상태 같은 민감한 내용은 적지 말아 주세요. 질문이 AI로 전달되는 게 싫다면 이용하지 않을 수 있어요. 만 14세 미만은 이용할 수 없어요.</p>
 <h2>내 권리</h2>
 <p>공유한 결과를 보거나 지워 달라고 언제든 요청할 수 있어요. 공유 링크를 알려 주면 확인하고 바로 지울게요. 나머지는 누구의 것인지 알 수 없게 다뤄서 따로 찾아 드릴 수 없어요.</p>
 <h2>문의</h2>
@@ -872,7 +877,7 @@ const L=String.raw`@divorce|0|이혼|별거
 전화가 오면 받기 전에 숨을 한 번 고르죠. 밖에서는 다 말하는데 집에서는 짧아져요. 미워하는 건 아닌데 만나면 같은 말로 부딪혀요.
 +집안 공기가 풀려요|가족도 말이 세게 나온 걸 마음에 두는 듯해 보여요. 미안하다는 말 대신 밥 먹었냐고 물어요.|서로 챙기는 마음은 남아 있어서 풀려요. 옛날 일까지 꺼내면 다시 닫혀요.|그때 그 말, 나는 조금 서운했어.|둘이만 있을 짧은 시간을 하나 만드세요. 명절 상 앞에서 꺼내지는 마세요. 말로 어려우면 문자 두 줄로 먼저 보내세요.|평소 안 하던 안부 전화가 와요|같은 이야기로 목소리가 커져요
 -거리가 먼저 필요해요|가족은 걱정이 앞서서 듣는 쪽이 막혀 있어 보여요. 당신 사정보다 자기 방식이 먼저예요.|이번에는 마음과 말이 엇갈려요. 효심이나 정이 없어서가 아니에요.|지금은 말고, 제가 정리되면 말씀드릴게요.|통화 시간을 짧게 정하고 좋은 소식 하나만 나누세요. 설득하려고 길게 붙잡지는 마세요. 때가 지나면 편이 되어 줄 한 사람에게 먼저 말하세요.|가족 중 한 사람이 당신 말을 거들어요|다녀온 날마다 며칠씩 가라앉아요
-@ticket|8|티켓|콘서트|예매|팬미팅|팬\s*싸인|최애|덕질|이벤트|추첨|당첨|선착순
+@ticket|8|티켓|콘서트|예매|팬미팅|팬\s*싸인|최애|덕질|이벤트.*(당첨|응모)|추첨|당첨|선착순
 좋아하는 자리에 꼭 가고 싶은 사람|예매 창, 대기 번호, 같이 가는 친구, 취소표, 응원봉과 옷|도박, 투자
 예매 날 알람을 세 개나 맞춰 뒀죠. 시계 초침을 보며 손가락부터 풀어요. 못 가면 그날 사진을 다 볼 자신이 없어요.
 +표를 잡을 수 있어요|표는 처음보다 한 번 풀릴 때 틈이 나는 모양이에요. 같이 손 보태 줄 사람도 있어요.|당신 손과 때가 맞아서 돼요. 좋은 자리만 노리면 손에 든 것도 놓쳐요.|자리 안 가리고 일단 들어가자.|로그인과 결제 화면을 미리 한 번 열어 보세요. 모르는 사람에게 웃돈 주고 사지는 마세요. 놓치면 취소표가 풀리는 때를 다시 보세요.|친구가 남는 자리를 물어 와요|창만 켜 두고 다른 일을 못 해요
@@ -1017,17 +1022,36 @@ start:'가장 작은 첫 단계 하나와 걸릴 시간, 끝낼 날짜, 도와�
 /* 질문의 종류: 할지 말지, 상대의 속마음이나 숨은 사실, 아직 안 벌어진 일 */
 const KIND={do:'할지 말지 묻는 질문이다. 하라는지 말라는지 먼저 분명히 말하고, 그 까닭과 고르기 전에 확인할 것을 말한다.',mind:'겉으로 확인할 수 없는 마음이나 사실을 묻는 질문이다. 사실처럼 못 박지 않고 "~해 보여요"로 말하고, 확인할 수 있는 행동과 물어볼 말을 준다.',wait:'아직 벌어지지 않은 일을 묻는 질문이다. 이미 된 것처럼 축하하거나 끝난 것처럼 위로하지 않는다. 그렇게 보는 까닭과 결과가 나기 전에 할 수 있는 일을 말한다.'};
 const kind=q=>/[가-힣]도\s*(될|되|돼|괜찮)|(?<![가-힣]지)\s*(말까)|((?<!좋아|사랑|생각|성공|합격|승진|취업|취직|통과|졸업|당선|우승|완성|도착|재회|연애|연락|결혼|이해|용서|원|후회|답장|잘\s?)할|(?<!올라|내려|나|들어|돌아|넘어|지나|잘\s?)갈|살|(?<!잘\s?)볼|보낼|그만둘|말할|시작할|옮길|(?<!안\s?)팔|꺼낼|떠날)까/.test(q)?'do':/좋아하|사랑하|마음이?\s*(있|없)|관심|생각(하|할)|속마음|진심|어떤\s*마음|바람\s*(피|났)|거짓말|의심|숨기|속이|싫어하|좋아할|사랑할|미워/.test(q)?'mind':'wait';
+/* 글을 쓰기 전에 AI가 질문의 맥락을 먼저 읽는다. 낱말로 나눈 표는 AI가 답하지 못했을 때만 쓴다 */
+const READ=`한국어 질문 한 줄을 읽고, 묻는 사람이 지금 어떤 처지인지 알아낸다. 점을 치거나 조언하지 않는다. 맥락만 읽는다.
+- 낱말 하나에 끌려가지 말고 문장 전체로 읽는다. 한국 사람이 이 말을 일상에서 할 때 가장 흔한 뜻을 고른다. 예: "2주년 이벤트 성공할까?"는 연인과의 2주년에 깜짝 이벤트를 준비하는 사람의 질문이지, 표를 구하거나 가게 행사를 여는 질문이 아니다. "가게 2주년 이벤트"라면 장사하는 사람의 질문이다.
+- 묻는 사람이 적은 "사정"이 있으면 그것을 가장 먼저 믿는다.
+- 질문과 사정에 없는 사실은 지어내지 않는다. 짐작한 것은 scene에 "~로 보인다"로 쓴다.
+scene: 두 문장. 누가, 누구와(누구를 위해), 무엇을 앞두고 있고, 무엇이 마음에 걸리는지.
+done: 이 일이 바라는 대로 되면 눈앞에 벌어질 장면 하나.
+props: 이 처지에서 실제로 손에 닿는 물건, 장소, 할 일 다섯 개. 쉼표로 잇는다.
+avoid: 낱말은 비슷하지만 이 맥락이 아니라서 꺼내면 엉뚱해지는 이야기 두세 개.
+other: 상대나 그 일을 화면에서 짧게 부를 말. 2~7자. 상대가 있으면 사람으로. 예: 여자친구, 그 사람, 민수, 그 학교, 그 시험. 성별을 모르면 "연인"처럼 쓴다.
+person: 결과가 어떤 한 사람의 마음이나 반응에 달렸으면 yes, 아니면 no.
+kind: 할지 말지 묻는다면 do, 남의 속마음이나 숨은 사실을 묻는다면 mind, 앞으로 벌어질 일을 묻는다면 wait.
+id: 아래 처지 가운데 이 사람과 정말 같은 것의 이름. 조금이라도 다르면 none. 억지로 고르지 않는다.
+${L.map(p=>p.id+': '+p.who).join('\n')}`,RKEYS=['scene','done','props','avoid','other','person','kind','id'];
+const ctx=v=>{const c=x=>typeof x==='string'?x.replace(/[\u0000-\u001f]/g,' ').trim():'';if(!v||c(v.scene).length<8||!/^(do|mind|wait)$/.test(c(v.kind)))return null;return{scene:c(v.scene).slice(0,260),done:c(v.done).slice(0,120),props:c(v.props).slice(0,140),avoid:c(v.avoid).slice(0,140),other:/^[가-힣A-Za-z0-9 ]{1,8}$/.test(c(v.other))?c(v.other):'',person:/^y/i.test(c(v.person)),kind:c(v.kind),id:L.some(p=>p.id===c(v.id))?c(v.id):''}};
 /* f: {yes,how,today,when,me:[상태,방],it:[상태,방]|null, p:[내 별,그쪽 별], w:답말} */
-const brief=(q,k,f)=>{const p=who(q,k),P=[0,1,6].includes(k)||['family','lend'].includes(p?.id),lost=['lost','petlost'].includes(p?.id),K=kind(q),ask=K==='do',[a,b]=f.p||[],L=[];
- L.push(`질문 "${q}"`,`답말 "${f.w}" = ${f.yes?(ask?'해도 좋다는 쪽':'물어본 일이 이루어진다는 쪽'):ask?'지금은 하지 않는 게 낫다는 쪽. 대신 할 것을 하나 분명히 말한다':'물어본 일이 이번에는 쉽지 않다는 쪽. 손 놓고 기다리라는 뜻이 아니다. 무엇이 걸림돌인지 이 일의 사정으로 말하고, 대신 해 볼 것을 준다'}${f.yes?'':'. 기다리면 이번에 될 것처럼 쓰지 않는다. "실패", "안 된다"는 쓰지 않는다'}`,`오늘 ${f.today}, ${lost?`찾는 일은 급하다. 할 일은 모두 오늘과 내일로 잡는다. ${f.when}는 그때까지 못 찾았을 때 찾는 범위를 넓힐 때`:`움직일 때 ${f.when}(당신이 살피거나 움직이기 좋은 때일 뿐, 결과가 나오는 날도, 시험일도, 발표일도 아니다)`}`,`질문의 종류: ${KIND[K]}`);
- L.push('',`성향과 흐름(화면에 안 보이는 자료)`,`당신: ${SELF[a]?SELF[a]+'. ':''}${NOW[f.me[0]]}. ${ROOM[f.me[1]]}.`);
- if(f.it)L.push(`${P?'상대':'그 일'}: ${(P?OTHER:THING)[b]?(P?OTHER:THING)[b]+'. ':''}${(P?A:k===5?C:k===3||k===4?D:B).it[f.it[0]]}. ${lost?'먼저 볼 자리: '+SPOT[f.it[1]]:(P?'요즘 마음이 가 있는 곳: ':'눈여겨볼 점: ')+(P?A:k===5?C:k===3||k===4?D:B).ih[f.it[1]]}.`);
- else L.push(`${P?'상대':'그 일'}: 당신이 어떻게 하느냐가 그대로 비친다.${lost?' 먼저 볼 자리: '+SPOT[f.me[1]]:''}`);
- L.push(`흐름: ${TIE[f.how]}`);
- if(p)L.push('',`이런 질문을 하는 사람은 보통 ${p.who}. 질문과 맞을 때만 쓸 재료: ${p.see}. 꺼내지 말 것: ${p.no}.`);
- if(p){const x=f.yes?p.y:p.n;L.push('',`밑글(사람이 미리 써 둔 글. 이 질문과 어긋나는 부분만 버리고 구체적인 장면과 조언을 살려 쓴다)`,`나: ${p.me}`,`상대나 그 일: ${x.it}`,`까닭: ${x.why}`,`할 일: ${x.act.join(' ')}`,`건넬 말: ${x.say}`,`풀리는 장면: ${x.good} / 안 풀리는 장면: ${x.stop}`)}
- if(TIP[p?.id])L.push(`실제로 도움이 되는 내용(질문에 맞는 두세 개를 골라 구체적으로): ${TIP[p.id]}`);
- L.push('',`쓰면서 다시 볼 것
+/* s: AI가 먼저 읽은 맥락(ctx). 없으면 낱말 표로 짐작한다 */
+const brief=(q,k,f,s)=>{const p=s?L.find(x=>x.id===s.id)||null:who(q,k),P=s?s.person:[0,1,6].includes(k)||['family','lend'].includes(p?.id),lost=['lost','petlost'].includes(p?.id),K=s?s.kind:kind(q),ask=K==='do',[a,b]=f.p||[],O=[];
+ if(f.c)O.push(`묻는 사람이 직접 적은 사정(가장 먼저 따르고, 여기 나온 사실을 글 곳곳에 쓴다) "${f.c}"`);
+ if(s)O.push(`이 질문의 맥락: ${s.scene}`,`바라는 대로 되면: ${s.done}`,`이 처지에서 손에 닿는 것: ${s.props}`,`꺼내면 엉뚱해지는 이야기(쓰지 않는다): ${s.avoid}`,'글은 처음부터 끝까지 이 맥락의 이야기여야 한다. 아래 자료가 맥락과 어긋나면 버린다.','');
+ O.push(`질문 "${q}"`,`답말 "${f.w}" = ${f.yes?(ask?'해도 좋다는 쪽':'물어본 일이 이루어진다는 쪽'):ask?'지금은 하지 않는 게 낫다는 쪽. 대신 할 것을 하나 분명히 말한다':'물어본 일이 이번에는 쉽지 않다는 쪽. 손 놓고 기다리라는 뜻이 아니다. 무엇이 걸림돌인지 이 일의 사정으로 말하고, 대신 해 볼 것을 준다'}${f.yes?'':'. 기다리면 이번에 될 것처럼 쓰지 않는다. "실패", "안 된다"는 쓰지 않는다'}`,`오늘 ${f.today}, ${lost?`찾는 일은 급하다. 할 일은 모두 오늘과 내일로 잡는다. ${f.when}는 그때까지 못 찾았을 때 찾는 범위를 넓힐 때`:`움직일 때 ${f.when}(당신이 살피거나 움직이기 좋은 때일 뿐, 결과가 나오는 날도, 시험일도, 발표일도 아니다)`}`,`질문의 종류: ${KIND[K]}`);
+ O.push('',`성향과 흐름(화면에 안 보이는 자료)`,`당신: ${SELF[a]?SELF[a]+'. ':''}${NOW[f.me[0]]}. ${ROOM[f.me[1]]}.`);
+ if(f.it)O.push(`${P?'상대':'그 일'}: ${(P?OTHER:THING)[b]?(P?OTHER:THING)[b]+'. ':''}${(P?A:k===5?C:k===3||k===4?D:B).it[f.it[0]]}. ${lost?'먼저 볼 자리: '+SPOT[f.it[1]]:(P?'요즘 마음이 가 있는 곳: ':'눈여겨볼 점: ')+(P?A:k===5?C:k===3||k===4?D:B).ih[f.it[1]]}.`);
+ else O.push(`${P?'상대':'그 일'}: 당신이 어떻게 하느냐가 그대로 비친다.${lost?' 먼저 볼 자리: '+SPOT[f.me[1]]:''}`);
+ O.push(`흐름: ${TIE[f.how]}`);
+ if(p)O.push('',`이런 질문을 하는 사람은 보통 ${p.who}. 질문과 맞을 때만 쓸 재료: ${p.see}. 꺼내지 말 것: ${p.no}.`);
+ if(p){const x=f.yes?p.y:p.n;O.push('',`밑글(사람이 미리 써 둔 글. 이 질문과 어긋나는 부분만 버리고 구체적인 장면과 조언을 살려 쓴다)`,`나: ${p.me}`,`상대나 그 일: ${x.it}`,`까닭: ${x.why}`,`할 일: ${x.act.join(' ')}`,`건넬 말: ${x.say}`,`풀리는 장면: ${x.good} / 안 풀리는 장면: ${x.stop}`)}
+ else O.push('','밑글은 없다. 위 맥락에 나온 사람, 물건, 할 일로 장면과 조언을 직접 만든다. 어느 분야에나 맞는 말로 때우지 않는다.');
+ if(TIP[p?.id])O.push(`실제로 도움이 되는 내용(질문에 맞는 두세 개를 골라 구체적으로): ${TIP[p.id]}`);
+ O.push('',`쓰면서 다시 볼 것
 - "${q}"의 낱말에서 clue를 잡고, me의 첫 문장은 그걸로 알게 된 장면으로 연다. 질문을 따옴표로 옮기지 않는다.
 - 문장마다 바로 앞 문장과 이어지는지 본다. 이어지지 않으면 까닭을 한마디 넣는다.
 - 위 자료의 말을 그대로 옮기지 않는다. 할 일은 key에서 나온 것만 쓴다.
@@ -1035,8 +1059,8 @@ const brief=(q,k,f)=>{const p=who(q,k),P=[0,1,6].includes(k)||['family','lend'].
 - 글 전체에서 "마음"은 세 번까지만 쓴다.
 - one은 ${f.yes?'된다고':'이번엔 아니라고'} 또렷이 말한다. "가능성이 커요"는 쓰지 않는다.
 - good은 바라는 쪽으로 가고 있다는 장면, stop은 안 풀리고 있다는 장면. 서로 반대다.`);
- return L.join('\n')};
-return{uni,kind,who,hit,brief,join,okOne,okSig,KEYS,RULE,NAME}})();
+ return O.join('\n')};
+return{uni,kind,who,hit,brief,ctx,READ,RKEYS,join,okOne,okSig,KEYS,RULE,NAME}})();
 const HEAD='precision highp float;\nuniform vec2 uR;uniform float uT,uGn;\nfloat h1(vec2 p){p=fract(p*vec2(.1031,.1030));p+=dot(p,p.yx+33.33);return fract((p.x+p.y)*p.x);}\nfloat h3(vec3 p){p=fract(p*.1031);p+=dot(p,p.zyx+31.32);return fract((p.x+p.y)*p.z);}\nfloat ns(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);return mix(mix(mix(h3(i),h3(i+vec3(1,0,0)),f.x),mix(h3(i+vec3(0,1,0)),h3(i+vec3(1,1,0)),f.x),f.y),mix(mix(h3(i+vec3(0,0,1)),h3(i+vec3(1,0,1)),f.x),mix(h3(i+vec3(0,1,1)),h3(i+vec3(1,1,1)),f.x),f.y),f.z);}\nfloat fb(vec3 p){float a=.5,s=0.;for(int i=0;i<5;i++){s+=a*ns(p);p=p*2.03+7.1;a*=.5;}return s;}\n#define st smoothstep\nvec3 sv(float l){return vec3(l*.985,l*.992,l*1.004);}\nfloat rA(float f){float l=.1098;l=mix(l,.33,st(.04,.30,f));l=mix(l,.93,st(.26,.50,f));l=mix(l,.50,st(.50,.70,f));l=mix(l,.99,st(.76,1.04,f));return l;}\nfloat gn(float l){vec2 c=floor(gl_FragCoord.xy/uGn);float n=(h1(c)+h1(c+vec2(1,0))+h1(c+vec2(0,1))+h1(c+vec2(1,1)))*.25-.5;return n*mix(.045,.185,st(.10,.62,l));}\n';
 const VQ='attribute vec2 a;void main(){gl_Position=vec4(a,0,1);}';
 const SHD={
@@ -1361,7 +1385,7 @@ function judgeQ(v){v=v.trim();if(!v)return{m:''};
  return{ok:1,m:''}}
 /* 주제 고르기: 합격·일 질문이 사람 이야기로, 시험 합격이 취업으로 새지 않게 순서를 둔다 */
 /* 묻는 사람의 처지에 맞춘 글. 없으면 주제별 글을 쓴다 */
-const ped=()=>PE.who(qe.value,kOf()),pes=()=>{const p=ped();return p&&(A.r.yes?p.y:p.n)},FB=()=>({uni:'그 학교',family:'가족',lend:'그쪽',buy:'그 물건',sell:'그 물건',lost:'그 물건',army:'그곳',trip:'그 여행',test:'그 시험',cert:'그 시험',gov:'그 시험'})[ped()?.id]||DT.who[kOf()];
+const ped=()=>PE.who(qe.value,kOf()),pes=()=>{const p=ped();return p&&(A.r.yes?p.y:p.n)},FB=()=>({uni:'그 학교',family:'가족',lend:'그쪽',buy:'그 물건',sell:'그 물건',lost:'그 물건',army:'그곳',trip:'그 여행',test:'그 시험',cert:'그 시험',gov:'그 시험'})[ped()?.id]||DT.who[kOf()],WHO=()=>A.dp?.r===A.r&&A.dp.d.o||FB();
 /* 달 위에 뜨는 답. 갈래는 늘 둘(이어진다, 이번은 아니다)이고, 말만 질문의 동사에 맞춘다. [찾을 말, 이어질 때, 아닐 때], 위에서부터 먼저 맞는 것 */
 const WD=[
  [/고백.*받/,'받는다','조금 더 뒤에'],
@@ -1413,9 +1437,9 @@ const words=()=>{const q=qe.value.trim(),p=ped()?.id;
  word=()=>A.w?.r===A.r?A.w.t:words()[A.r.yes?0:1];
 const LOVE=/사귀|사귈|사귄|연애|결혼|재회|헤어|남친|여친|남자친구|여자친구|전남|전여|썸|고백|짝사랑|소개팅|애인|이혼/;
 function topicOf(v){const h=k=>k.re.test(v),[a,b,c,d,e,f,g,p]=KD;if(h(p))return p;if(LOVE.test(v))return h(b)?b:a;if(h(e))return e;if(h(g)&&PE.hit(v,'family'))return ETC;if(h(g)&&!/붙|합격|시험/.test(v))return g;if(h(f)||/중간고사|기말|학점|성적/.test(v)||PE.hit(v,'uni','grad','high','gov','cert','school','away'))return f;if(h(c))return c;if(h(b))return b;if(PE.hit(v,'buyhome'))return e;if(PE.hit(v,'deal','shop','stage'))return c;if(PE.hit(v,'buy','sell'))return d;return[g,d,a].find(h)||ETC}
-function check(){const v=qe.value,j=A.chk=judgeQ(v),e=$('#chk');e.className=j.ok?'ok':'';if(e._m!==j.m){e._m=e.textContent=j.m;if(j.ok)blip(4,.8,1)}
+const cx=$('#ctx');function check(){const v=qe.value;let j=judgeQ(v);const cj=j.ok&&cx.value.trim()?judgeQ(cx.value):null;if(cj&&!cj.ok&&/109|전문가/.test(cj.m))j=cj;A.chk=j;const e=$('#chk');$('#cx').hidden=!(v.trim()&&(j.ok||cj));cx.style.height='auto';cx.style.height=Math.max(50,cx.scrollHeight)+'px';e.className=j.ok?'ok':'';if(e._m!==j.m){e._m=e.textContent=j.m;if(j.ok)blip(4,.8,1)}
  A.kd=j.ok?topicOf(v):null;$('#tpl').hidden=!!v.trim();qe.style.height='auto';qe.style.height=Math.max(H<700?46:50,qe.scrollHeight)+'px';ui()}
-qe.placeholder='직접 입력할게요';qe.oninput=e=>{if(/\n/.test(qe.value))qe.value=qe.value.replace(/\n+/g,' ');check()};qe.onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();qe.blur()}};
+qe.placeholder='직접 입력할게요';cx.placeholder='지금 사정 (안 적어도 돼요)';cx.oninput=()=>{if(/\n/.test(cx.value))cx.value=cx.value.replace(/\n+/g,' ');check()};cx.onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();cx.blur()}};qe.oninput=e=>{if(/\n/.test(qe.value))qe.value=qe.value.replace(/\n+/g,' ');check()};qe.onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();qe.blur()}};
 /* 질문 후보가 한 칸씩 딱딱 올라간다. 만지는 동안은 멈춘다 */
 {const box=$('#tpl'),tr=document.createElement('div');box.append(tr);TPL.forEach((t,i)=>{const b=document.createElement('button');b.textContent=t;b.onclick=()=>{if(qe.value)return;qe.value=t;check();blip(i,.6);navigator.vibrate?.(10)};tr.append(b)});let hot=0,busy=0,y0=0,mv=0;
  const step=(d,q=.36)=>{if(busy)return;const h=tr.firstChild.offsetHeight;if(!h)return;busy=1;if(d<0){tr.prepend(tr.lastChild);tr.style.transition='none';tr.style.transform=`translateY(${-h}px)`;tr.offsetHeight}tr.style.transition=RM?'none':`transform ${q}s cubic-bezier(.2,1.35,.4,1)`;tr.style.transform=d<0?'translateY(0)':`translateY(${-h}px)`;tick(1500,.5);setTimeout(()=>{if(d>0)tr.append(tr.firstChild);tr.style.transition='none';tr.style.transform='';busy=0},RM?20:q*1000+20)};
@@ -1476,13 +1500,13 @@ function deep(){const r=A.r,k=kOf(),a=star(r.me),b=star(r.it),n=PRS(k)||ped()?.i
 /* 짧은 요청문. 계산과 판정은 여기서 끝났으므로 차트 숫자는 보내지 않고, 뜻만 몇 낱말로 넘긴다 */
 function deepMsg(){const f=facts();return`${PE.RULE}
 
-${PE.brief(f.q.replace(/["\n]/g,' '),f.k,f)}
+${PE.brief(f.q.replace(/["\n]/g,' '),f.k,{...f,c:f.c.replace(/["\n]/g,' ')})}
 
 JSON만. 칸: ${PE.KEYS.join(', ')}. 값은 모두 글자.`}
 /* 웹 주소로 연 경우: 질문과 판정 결과 번호만 서버로 보낸다. 위치는 보내지 않는다. 아래 키는 공개용이라 숨길 필요가 없다 */
 const API='https://edapgkcxrdgilunzachw.supabase.co/functions/v1/horary-read',PUB='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImVkYXBna2N4cmRnaWx1bnphY2h3Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY0NDY0MzYsImV4cCI6MjExMjAyMjQzNn0.0U8cS0iClmz6vAv8diBMAsKpV6gXSD6epYgymR6Jx1o',WEB=/^https:$/.test(location.protocol)&&!window.claude;
-function facts(){const r=A.r,k=kst(A.ms),s=n=>{const a=star(n);return[['up','down','mid','back'].indexOf(stOf(a)),a.h]};return{f:2,q:qe.value.trim(),k:kOf(),yes:r.yes,how:howOf(r),today:`${k.m}월 ${k.d}일`,me:s(r.me),it:r.me===r.it?null:s(r.it),p:[HE.B.indexOf(r.me),HE.B.indexOf(r.it)],w:words()[r.yes?0:1],when:r.yes?r.at?day(r.at):'이번 주 안에 먼저':r.until-r.j<7?'다음 주부터 다시':day(r.until)+' 이후 다시'}}
-const viaWeb=()=>fetch(API,{method:'POST',headers:{'content-type':'application/json',authorization:'Bearer '+PUB,apikey:PUB},body:JSON.stringify(facts()),signal:AbortSignal.timeout?.(24000)}).then(r=>{if(!r.ok)throw 0;return r.json()});
+function facts(){const r=A.r,k=kst(A.ms),s=n=>{const a=star(n);return[['up','down','mid','back'].indexOf(stOf(a)),a.h]};return{f:2,q:qe.value.trim(),c:cx.value.trim(),k:kOf(),yes:r.yes,how:howOf(r),today:`${k.m}월 ${k.d}일`,me:s(r.me),it:r.me===r.it?null:s(r.it),p:[HE.B.indexOf(r.me),HE.B.indexOf(r.it)],w:words()[r.yes?0:1],when:r.yes?r.at?day(r.at):'이번 주 안에 먼저':r.until-r.j<7?'다음 주부터 다시':day(r.until)+' 이후 다시'}}
+const viaWeb=()=>fetch(API,{method:'POST',headers:{'content-type':'application/json',authorization:'Bearer '+PUB,apikey:PUB},body:JSON.stringify(facts()),signal:AbortSignal.timeout?.(27000)}).then(r=>{if(!r.ok)throw 0;return r.json()});
 const noStar=t=>{const k=t.split(/(?<=[.!?])\s+/).filter(x=>!/(당신|상대|사람|그쪽|두|그 일)의?\s?별|별(이|은|의|자리)\s|행성|태양|수성|금성|화성|목성|토성|점괘|기운이/.test(x)||/별|금성|화성|행성|태양/.test(qe.value));return k.join(' ')||t};
 const bare=t=>t.replace(/\*\*/g,''),cut=(t,n)=>{if(t.length<=n)return t;const a=t.slice(0,n),i=Math.max(a.lastIndexOf('. '),a.lastIndexOf('.\n'),a.lastIndexOf('? '));return i>n*.4?a.slice(0,i+1):a},
  split=t=>{const l=t.split(/\s*(?:\n|‖)\s*/).map(x=>x.replace(/^#+\s*/,'').trim()).filter(Boolean),h=l.length>1&&bare(l[0]).length<=48?bare(l.shift()).replace(/^["'“]|[.,"'”]$/g,''):'';return{h,x:l.map(noStar).join('\n')}},
@@ -1490,7 +1514,7 @@ const bare=t=>t.replace(/\*\*/g,''),cut=(t,n)=>{if(t.length<=n)return t;const a=
  rich=(p,t)=>p.replaceChildren(...t.split('\n').map(l=>{const s=el('span','pg');s.textContent=bare(l);return s}));
 function askDeep(d){return SMP.then(f=>{if(f)return f.json(deepMsg(),{effort:'low'});if(WEB)return viaWeb();throw 0}).then(PE.join).then(v=>{const c=(k,n)=>typeof v?.[k]==='string'&&v[k].trim().length>=n?v[k].trim():null,T_={};
  for(const[k,n]of[['one',4],['me',20],['it',20],['why',20],['when',10],['do',10],['good',4],['stop',4]])if(!(T_[k]=c(k,n)))throw 0;
- return Object.assign(d.map(x=>x.id==='sig'?{...x,li:[T_.good,T_.stop].map((t,i)=>{t=bare(t).replace(/\.$/,'');return PE.okSig(t)?[x.li[i][0],t]:x.li[i]})}:x.id==='one'?(o=>PE.okOne(o)?{...x,x:o}:x)(bare(T_.one).replace(/\.$/,'')):T_[x.id]?{...x,...split(cut(T_[x.id],{when:380,do:860}[x.id]||570))}:x),{w:okWord(v.word,A.r.yes)})})}
+ return Object.assign(d.map(x=>x.id==='sig'?{...x,li:[T_.good,T_.stop].map((t,i)=>{t=bare(t).replace(/\.$/,'');return PE.okSig(t)?[x.li[i][0],t]:x.li[i]})}:x.id==='one'?(o=>PE.okOne(o)?{...x,x:o}:x)(bare(T_.one).replace(/\.$/,'')):T_[x.id]?{...x,...split(cut(T_[x.id],{when:380,do:860}[x.id]||570))}:x),{w:okWord(v.word,A.r.yes),o:/^[가-힣A-Za-z0-9 ]{1,8}$/.test(v.other||'')?v.other:''})}).then(d=>{if(d.o)d.forEach(x=>{if(x.id==='it')x.t=`지금 ${jo(d.o,'은','는')}`});return d})}
 /* 두 별 장면에서 행성 모습을 그대로 떠서 해설 그림에 쓴다 */
 function snap(){if(A.k!=='two'||A.ph.ok||pA.v<.985||!A.r)return;const R=Math.min(W*.195,H*.11),h=R*1.25,D=dpr;[A.r.me,A.r.it].forEach((n,i)=>{const x=W/2+(i?.25:-.25)*Math.min(W,480),c=document.createElement('canvas');c.width=c.height=Math.round(h*2*D);const q=c.getContext('2d');q.drawImage(cv,(x-h)*D,(H*.45-h)*D,h*2*D,h*2*D,0,0,c.width,c.width);q.globalCompositeOperation='destination-in';const m=c.width/2,G=q.createRadialGradient(m,m,m*.84,m,m,m);G.addColorStop(0,'#000');G.addColorStop(1,'rgba(0,0,0,0)');q.fillStyle=G;q.fillRect(0,0,c.width,c.width);A.ph[n]=c});A.ph.ok=1}
 function gg(){if(!GP){GP={s:GL.s.map(P2),p:{}};for(const n in GL.p)GP.p[n]=P2(GL.p[n])}return GP}
@@ -1532,9 +1556,9 @@ function build(d){IO.disconnect();const w=FB(),r=A.r;$('#mc').replaceChildren(..
  else if(FIG[x.id]&&(FIG[x.id].ok?.()??true)&&!(x.id==='flow'&&!r.moon.length)){const c=el('canvas');c._f=x.id;c.style.height=FIG[x.id].h+'px';c.setAttribute('aria-hidden','true');s.append(c);IO.observe(c)}
  if(x.q){s.append(el('p','qt tx'));const c=el('button','cp','복사하기');c.onclick=async()=>{tap();try{await navigator.clipboard.writeText(s.querySelector('.tx').textContent);c.textContent='복사했어요'}catch{c.textContent='길게 눌러 복사하세요'}};s.append(c)}
  else if(x.x)s.append(el('p','tx'));if(x.li?.length)s.append(el('ul'));return s}));$$('#mc section').forEach(s=>I2.observe(s))}
-function fill(d,wait){if(!wait)$('#ai').textContent=A.shared||A.dp?.d&&A.dp.d!==A.dp.d0?'답은 전통 호라리 규칙으로 계산했고 해설은 AI가 썼어요. 재미로 봐 주세요':'전통 호라리 점성술의 규칙으로 풀었어요. 재미로 봐 주세요';const o=$('#aT');o.textContent=wait?'당신의 이야기로 풀고 있어요':d.find(x=>x.id==='one').x.replace(/\.$/,'');o.className=wait?'wt':'';d.forEach(x=>{const s=$(`#mc [data-id=${x.id}]`);if(!s)return;const p=s.querySelector('.tx'),u=s.querySelector('ul');if(p){if(wait)p.textContent='적고 있어요';else rich(p,x.x);const h=s.querySelector('h3'),c=s.querySelector('.kc');if(!wait&&x.h){h.textContent=x.h;if(!c)h.before(el('div','kc',x.t))}else{h.textContent=x.t;c?.remove()}p.classList.toggle('wt',wait)}if(u)u.replaceChildren(...(wait&&x.id==='sig'?[]:x.li).map(([a,b])=>{const l=el('li');l.append(el('b','',a),el('span','',b));return l}))})}
+function fill(d,wait){if(!wait)$('#ai').textContent=A.shared||A.dp?.d&&A.dp.d!==A.dp.d0?'답은 전통 호라리 규칙으로 계산했고 해설은 AI가 썼어요. 재미로 봐 주세요':'전통 호라리 점성술의 규칙으로 풀었어요. 재미로 봐 주세요';const o=$('#aT');o.textContent=wait?'당신의 이야기로 풀고 있어요':d.find(x=>x.id==='one').x.replace(/\.$/,'');o.className=wait?'wt':'';if(!wait&&d.o){const e=$$('#mc .sc span')[1];if(e)e.textContent=d.o}d.forEach(x=>{const s=$(`#mc [data-id=${x.id}]`);if(!s)return;const p=s.querySelector('.tx'),u=s.querySelector('ul');if(p){if(wait)p.textContent='적고 있어요';else rich(p,x.x);const h=s.querySelector('h3'),c=s.querySelector('.kc');if(!wait&&x.h){h.textContent=x.h;if(!c)h.before(el('div','kc',x.t))}else{h.textContent=x.t;c?.remove()}p.classList.toggle('wt',wait)}if(u)u.replaceChildren(...(wait&&x.id==='sig'?[]:x.li).map(([a,b])=>{const l=el('li');l.append(el('b','',a),el('span','',b));return l}))})}
 /* 두 별을 보는 동안 미리 써 둔다. 질문 하나에 AI는 한 번만 부른다 */
-function prep(){const r=A.r;if(A.dp?.r===r)return;const d=deep(),o=A.dp={r,d,d0:d,ok:false},fin=v=>{if(o.ok)return;o.ok=true;o.d=v;if(A.dp===o&&A.open)fill(v,false)};askDeep(d).then(fin,()=>fin(d));setTimeout(()=>fin(d),26000)}
+function prep(){const r=A.r;if(A.dp?.r===r)return;const d=deep(),o=A.dp={r,d,d0:d,ok:false},fin=v=>{if(o.ok)return;o.ok=true;o.d=v;if(A.dp===o&&A.open)fill(v,false)};askDeep(d).then(fin,()=>fin(d));setTimeout(()=>fin(d),28000)}
 function scr(y){A.sc=y/H;$('#veil').style.opacity=clamp((A.sc-.04)/.5);$('#rt').style.opacity=clamp((A.sc-.45)/.2)}
 function read(){$('#back').hidden=true;prep();build(A.dp.d);fill(A.dp.d,!A.dp.ok);RE.hidden=false;RE.scrollTop=0;scr(0);GL_={t:0,on:1,v:0,y:0};$('#mc').classList.toggle('mo',!RM);$('#acts').hidden=$('#tail').hidden=!!A.shared;$('#join').hidden=!A.shared;$('#share').hidden=!WEB;$('#sn').hidden=!WEB||!!A.shared;$('#share').textContent='공유하기';A.url='';RE.focus({preventScroll:true})}
 /* 답이 뜨고 잠시 뒤, 용수철처럼 해설로 넘어간다. 손이 닿으면 멈춘다 */
@@ -1548,9 +1572,9 @@ function wrap(x,t,w){const out=[];let l='';for(const p of t.split(' ')){const n=
 function sheet(){const S=3,WW=360,M=24,IN=WW-M*2,r=A.r,d=A.dp.d,ops=[];let y=0;const m=document.createElement('canvas').getContext('2d');
  const tx=(t,f,lh,al=1,x0=M,w=IN,co='#fff')=>{m.font=f;wrap(m,t,w).forEach(l=>{const yy=y;ops.push(x=>{x.font=f;x.globalAlpha=al;x.fillStyle=co;x.textAlign='left';x.textBaseline='alphabetic';x.fillText(l,x0,yy+lh*.76);x.globalAlpha=1});y+=lh})};
  const sn=A.sun,hh=sn?WW*sn.h/sn.w:250;ops.push(x=>{if(sn){x.drawImage(sn.c,0,0,WW,hh);const G=x.createLinearGradient(0,hh*.72,0,hh);G.addColorStop(0,'rgba(26,26,26,0)');G.addColorStop(1,'#1a1a1a');x.fillStyle=G;x.fillRect(0,hh*.72,WW,hh*.28+1)}const k=sn?WW/sn.w:1;x.font=`400 ${sn?sn.f*k:Math.min(80,250/word().length)}px ${SF}`;x.fillStyle=sn&&r.yes?'#1c1c1c':'#fff';x.textAlign='center';x.textBaseline='middle';const w=word(),q=x.measureText(w);x.fillText(w,WW/2,(sn?sn.y*k:125)+(q.actualBoundingBoxAscent-q.actualBoundingBoxDescent)/2)});y=hh+4;
- tx(qe.value.trim(),`500 14.5px ${PF}`,21,.75);y+=3;tx($('#aT').textContent,`500 26px ${PF}`,35);y+=3;tx($('#one').textContent,`500 16px ${PF}`,24);y+=34;
+ tx(qe.value.trim(),`500 14.5px ${PF}`,21,.75);y+=3;tx($('#aT').textContent,`400 32px ${SF}`,39);y+=3;tx($('#one').textContent,`500 16px ${PF}`,24);y+=34;
  for(const s of d){if(s.id==='one')continue;if(s.h)tx(s.t,`500 13px ${PF}`,21,.6);tx(s.h||s.t,`500 19px ${PF}`,27);y+=8;
-  if(s.id==='it'&&r.me!==r.it){for(const[n,l]of[[r.me,'나'],[r.it,FB()]]){const v=score(n),yy=y;ops.push(x=>{orb(x,n,M+22,yy+22,17);x.font=`500 13px ${PF}`;x.fillStyle='rgba(255,255,255,.75)';x.textAlign='left';x.textBaseline='middle';x.fillText(l,M+56,yy+12);x.fillStyle='rgba(255,255,255,.13)';x.beginPath();x.roundRect(M+56,yy+25,IN-100,7,4);x.fill();x.fillStyle='#fff';x.beginPath();x.roundRect(M+56,yy+25,(IN-100)*clamp((v+20)/44,.04,1),7,4);x.fill();x.font=`650 16px ${PF}`;x.textAlign='right';x.fillText((v>0?'+':v<0?'−':'')+Math.abs(v),WW-M,yy+22)});y+=54}y+=4}
+  if(s.id==='it'&&r.me!==r.it){for(const[n,l]of[[r.me,'나'],[r.it,WHO()]]){const v=score(n),yy=y;ops.push(x=>{orb(x,n,M+22,yy+22,17);x.font=`500 13px ${PF}`;x.fillStyle='rgba(255,255,255,.75)';x.textAlign='left';x.textBaseline='middle';x.fillText(l,M+56,yy+12);x.fillStyle='rgba(255,255,255,.13)';x.beginPath();x.roundRect(M+56,yy+25,IN-100,7,4);x.fill();x.fillStyle='#fff';x.beginPath();x.roundRect(M+56,yy+25,(IN-100)*clamp((v+20)/44,.04,1),7,4);x.fill();x.font=`650 16px ${PF}`;x.textAlign='right';x.fillText((v>0?'+':v<0?'−':'')+Math.abs(v),WW-M,yy+22)});y+=54}y+=4}
   else if(FIG[s.id]&&(FIG[s.id].ok?.()??true)&&!(s.id==='flow'&&!r.moon.length)){const h=FIG[s.id].h,yy=y;ops.push(x=>{x.save();x.translate(M,yy);x.beginPath();x.rect(-4,0,IN+8,h);x.clip();FIG[s.id].d(x,IN,h,1);x.restore()});y+=h+8}
   if(s.x)s.x.split('\n').forEach((l,i)=>{if(i)y+=11;tx(bare(l),`500 15.5px ${PF}`,26,.93)});
   if(s.li)for(const[a,b]of s.li){const y0=y;tx(a,`500 14px ${PF}`,23,.62,M,88);const y1=y;y=y0;tx(b,`500 15px ${PF}`,23,.95,M+96,IN-96);y=Math.max(y,y1)+7}
@@ -1568,7 +1592,7 @@ $('#share').onclick=async()=>{const b=$('#share');if(!A.dp?.ok)return toast('해
 /* 공유받은 링크로 열었을 때: 같은 두 별, 같은 답, 같은 글을 보여 준다 */
 async function opened(){const id=new URLSearchParams(location.search).get('r');if(!WEB||!/^[a-z2-9]{10}$/.test(id||''))return;try{const q=await fetch(SHR+'?id='+id,{headers:HD});if(!q.ok)throw 0;const v=await q.json();if(A.k!=='intro')return;A.shared=1;qe.value=v.q;A.kd=KD[v.k]||ETC;take(v.ms,v.c.map(c=>c/10));const d=deep().map(s=>s.id==='sig'?{...s,li:[['풀리는 신호',v.x.good],['멈출 신호',v.x.stop]]}:s.id==='one'?{...s,x:v.x.one}:v.x[s.id]?{...s,...split(v.x[s.id])}:s);d.w=okWord(v.x.word,A.r.yes);A.dp={r:A.r,d,ok:true};go('two')}catch{A.shared=0;toast('링크가 없거나 30일이 지났어요',5000)}}
 RE.onscroll=()=>scr(RE.scrollTop);$('#again').onclick=$('#join').onclick=()=>{tap();home()};
-function reset(){RE.hidden=true;scr(0);Object.assign(A,{ms:0,r:null,open:false,shot:false,hold:0,man:false,kd:null});thAt=0;qe.value='';check();go('ask')}
+function reset(){RE.hidden=true;scr(0);Object.assign(A,{ms:0,r:null,open:false,shot:false,hold:0,man:false,kd:null});thAt=0;qe.value=cx.value='';check();go('ask')}
 /* ── 장면 이동 ── */
 function go(k){const i=KEY.indexOf(k);if(k==='moment'){Object.assign(A,{ms:0,r:A.k==='calc'?null:A.r,shot:false,hot:false});A.r=null;thAt=0;$('#mh')._h='';SH.style.visibility='';say($('#mh'),'지금 이 순간의 별을<br>찾을게요');$('#sh').textContent='꾹 눌러 주세요'}
  seed.t=0;if(k==='moment')seed.pin=A.k==='place'&&pinS?pinS():null;if(k==='calc'&&A.k==='moment')land0=1;if(k==='run'){A.rp=0;A.wait=0;trl=[[],[]];lastS=null;flash=0;past=0;whoosh(1.6,.35,150,1200,.4)}
